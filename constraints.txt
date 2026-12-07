@@ -1,4 +1,5 @@
 # Every package requirements.txt pulls in, at the versions the demos were measured with.
+# The one exception is filelock, raised from 4.2.10 to 4.3.0 since then for a security fix.
 # Install with: pip install -r requirements.txt -c constraints.txt
 annotated-doc==0.0.6
 annotated-types==0.8.0
@@ -6,7 +7,7 @@ anyio==4.16.0
 click==8.5.1
 contourpy==1.4.0
 cycler==0.12.1
-filelock==4.2.10
+filelock==4.3.0
 fonttools==4.68.0
 fsspec==2026.9.0
 h11==0.16.0
