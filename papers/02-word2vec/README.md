@@ -1,6 +1,6 @@
 # 02 Word2Vec: words as coordinates
 
-Paper: [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), Mikolov, Chen, Corrado, Dean (Google, 2013). [PDF](https://arxiv.org/pdf/1301.3781)
+Paper: [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781), Mikolov, Chen, Corrado, Dean (Google, 2013). [Word2Vec PDF](https://arxiv.org/pdf/1301.3781)
 
 ## What was broken
 

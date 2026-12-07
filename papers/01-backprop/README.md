@@ -1,6 +1,6 @@
 # 01 Backpropagation: how a network learns its hidden layers
 
-Paper: [Learning representations by back-propagating errors](https://doi.org/10.1038/323533a0), Rumelhart, Hinton, Williams. Nature 323, 533–536 (October 1986). [PDF](https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf), hosted on Geoffrey Hinton's site.
+Paper: [Learning representations by back-propagating errors](https://doi.org/10.1038/323533a0), Rumelhart, Hinton, Williams. Nature 323, 533–536 (October 1986). [Backpropagation PDF](https://www.cs.toronto.edu/~hinton/absps/naturebp.pdf), hosted on Geoffrey Hinton's site.
 
 ## What was broken
 

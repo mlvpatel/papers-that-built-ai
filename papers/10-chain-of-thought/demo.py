@@ -183,7 +183,8 @@ def run(tok, model, suffix, max_new, first, label):
         right += is_right(got, want)
         tokens += n
         mark = "right" if is_right(got, want) else "wrong"
-        print(f"  {label}  {i:2d}  want {want:g}  got {got}  {mark}  ({n} tokens)")
+        cut = ", cut off" if n >= max_new else ""
+        print(f"  {label}  {i:2d}  want {want:g}  got {got}  {mark}  ({n} tokens{cut})")
     print(
         f"{label}: {right}/{len(PROBLEMS)} right, {tokens:,} tokens, "
         f"{time.time() - t0:.0f} s",

@@ -1,6 +1,6 @@
 # 11 DeepSeek-R1: learn to reason from answers that can be checked
 
-Paper: [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948), DeepSeek-AI (2025). [PDF](https://arxiv.org/pdf/2501.12948)
+Paper: [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948), DeepSeek-AI (2025). [DeepSeek-R1 PDF](https://arxiv.org/pdf/2501.12948)
 
 ## What was broken
 

@@ -1,6 +1,6 @@
 # 08 GPT-3: show the model a few examples instead of retraining it
 
-Paper: [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al. (OpenAI, 2020). [PDF](https://arxiv.org/pdf/2005.14165)
+Paper: [Language Models are Few-Shot Learners](https://arxiv.org/abs/2005.14165), Brown et al. (OpenAI, 2020). [GPT-3 PDF](https://arxiv.org/pdf/2005.14165)
 
 ## What was broken
 
