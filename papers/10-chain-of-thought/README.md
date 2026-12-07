@@ -1,6 +1,6 @@
 # 10 Chain of Thought: write the steps before the answer
 
-Paper: [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903), Wei et al. (Google, 2022). [PDF](https://arxiv.org/pdf/2201.11903)
+Paper: [Chain-of-Thought Prompting Elicits Reasoning in Large Language Models](https://arxiv.org/abs/2201.11903), Wei et al. (Google, 2022). [Chain of Thought PDF](https://arxiv.org/pdf/2201.11903)
 
 ## What was broken
 

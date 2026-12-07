@@ -1,6 +1,6 @@
 # 03 Attention: look back at every input word
 
-Paper: [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473), Bahdanau, Cho, Bengio (2014). [PDF](https://arxiv.org/pdf/1409.0473)
+Paper: [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473), Bahdanau, Cho, Bengio (2014). [Bahdanau attention PDF](https://arxiv.org/pdf/1409.0473)
 
 ## What was broken
 

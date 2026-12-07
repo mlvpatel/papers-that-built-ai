@@ -1,6 +1,6 @@
 # 06 Pre-training: learn the language first, then the task
 
-Papers: [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) (GPT-1), Radford, Narasimhan, Salimans, Sutskever (OpenAI, 2018). [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805), Devlin, Chang, Lee, Toutanova (Google, 2018). [PDF](https://arxiv.org/pdf/1810.04805)
+Papers: [Improving Language Understanding by Generative Pre-Training](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) (GPT-1), Radford, Narasimhan, Salimans, Sutskever (OpenAI, 2018). [BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding](https://arxiv.org/abs/1810.04805), Devlin, Chang, Lee, Toutanova (Google, 2018). [BERT PDF](https://arxiv.org/pdf/1810.04805)
 
 ## What was broken
 

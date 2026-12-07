@@ -1,6 +1,6 @@
 # 07 Scaling laws: how big, and for how long
 
-Papers: [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361), Kaplan et al. (OpenAI, 2020). [PDF](https://arxiv.org/pdf/2001.08361). [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) (Chinchilla), Hoffmann et al. (DeepMind, 2022). [PDF](https://arxiv.org/pdf/2203.15556)
+Papers: [Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361), Kaplan et al. (OpenAI, 2020). [Scaling laws PDF](https://arxiv.org/pdf/2001.08361). [Training Compute-Optimal Large Language Models](https://arxiv.org/abs/2203.15556) (Chinchilla), Hoffmann et al. (DeepMind, 2022). [Chinchilla PDF](https://arxiv.org/pdf/2203.15556)
 
 ## What was broken
 
@@ -71,4 +71,4 @@ With the same compute, Chinchilla reached 67.5% average accuracy on the MMLU ben
 
 ## What broke next
 
-Act 1 ends here: the model from steps 04 to 07, with every line tagged by the paper it came from, is in [annotated_gpt.py](../annotated_gpt.py). Act 2 starts with what happened when OpenAI scaled this recipe up to GPT-3, at 175 billion parameters (Chinchilla, Table 1, page 3): [step 08](../08-gpt3/).
+Act 1 ends here: the model from steps 03 to 07, with every line tagged by the paper it came from, is in [annotated_gpt.py](../annotated_gpt.py). Act 2 starts with what happened when OpenAI scaled this recipe up to GPT-3, at 175 billion parameters (Chinchilla, Table 1, page 3): [step 08](../08-gpt3/).

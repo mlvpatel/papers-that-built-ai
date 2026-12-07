@@ -1,6 +1,6 @@
 # 04 Transformer: attention instead of recurrence
 
-Paper: [Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin (Google, 2017). [PDF](https://arxiv.org/pdf/1706.03762)
+Paper: [Attention Is All You Need](https://arxiv.org/abs/1706.03762), Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, Polosukhin (Google, 2017). [Transformer PDF](https://arxiv.org/pdf/1706.03762)
 
 ## What was broken
 

@@ -154,6 +154,7 @@ def main(argv=None):
     pixels = x_train.float().div_(255)
     mean = pixels.mean((0, 2, 3)).view(1, 3, 1, 1)
     std = pixels.std((0, 2, 3)).view(1, 3, 1, 1)
+    del pixels  # only mean and std were needed: frees about 600 MB
 
     def norm(xb):
         return (xb.float() / 255 - mean.to(xb.device)) / std.to(xb.device)

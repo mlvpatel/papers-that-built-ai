@@ -1,6 +1,6 @@
 # 09 InstructGPT: train the model on what people prefer
 
-Paper: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155), Ouyang et al. (OpenAI, 2022). [PDF](https://arxiv.org/pdf/2203.02155)
+Paper: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155), Ouyang et al. (OpenAI, 2022). [InstructGPT PDF](https://arxiv.org/pdf/2203.02155)
 
 *The demo on this page compares two different models, because no instruction-tuned copy of the base model's own weights can be downloaded without signing in. See Run it.*
 

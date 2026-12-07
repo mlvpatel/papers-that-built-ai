@@ -1,6 +1,6 @@
 # 05 ResNet: skip connections let a deep model learn
 
-Paper: [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), He, Zhang, Ren, Sun (Microsoft Research, 2015). [PDF](https://arxiv.org/pdf/1512.03385)
+Paper: [Deep Residual Learning for Image Recognition](https://arxiv.org/abs/1512.03385), He, Zhang, Ren, Sun (Microsoft Research, 2015). [ResNet PDF](https://arxiv.org/pdf/1512.03385)
 
 ## What was broken
 
