@@ -34,7 +34,7 @@ def train(model, steps, device):
     opt = torch.optim.Adam(model.parameters(), lr=LR)
     for _ in range(steps):
         loss = F.binary_cross_entropy_with_logits(model(x), y)
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()  # backpropagation: the error flows back through every layer
         opt.step()
     with torch.no_grad():

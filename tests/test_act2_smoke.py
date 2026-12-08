@@ -32,26 +32,20 @@ def tiny(name, revision, device):
     return tok, AutoModelForCausalLM.from_config(config).to(device).eval()
 
 
-# (demo, replacement for its load(), token limits cut to keep the test fast)
+# (demo, token limits cut to keep the test fast)
 CASES = [
-    (gpt3, lambda device: tiny(gpt3.MODEL, gpt3.REVISION, device), {}),
-    (inst, tiny, {"MAX_NEW": 8}),
-    (
-        cot,
-        lambda device: tiny(cot.MODEL, cot.REVISION, device),
-        {"DIRECT_TOKENS": 8, "STEP_TOKENS": 8},
-    ),
-    (r1, tiny, {"INSTRUCT_TOKENS": 8, "R1_TOKENS": 8}),
+    (gpt3, {}),
+    (inst, {"MAX_NEW": 8}),
+    (cot, {"DIRECT_TOKENS": 8, "STEP_TOKENS": 8}),
+    (r1, {"INSTRUCT_TOKENS": 8, "R1_TOKENS": 8}),
 ]
 
 
 @pytest.mark.parametrize(
-    "demo, fake_load, limits",
-    CASES,
-    ids=[demo.__name__.removeprefix("demo_") for demo, _, _ in CASES],
+    "demo, limits", CASES, ids=[d.__name__.removeprefix("demo_") for d, _ in CASES]
 )
-def test_act2_demo_runs_end_to_end(demo, fake_load, limits, monkeypatch, capsys):
-    monkeypatch.setattr(demo, "load", fake_load)
+def test_act2_demo_runs_end_to_end(demo, limits, monkeypatch, capsys):
+    monkeypatch.setattr(demo, "load", tiny)
     for name, value in limits.items():
         monkeypatch.setattr(demo, name, value)
 

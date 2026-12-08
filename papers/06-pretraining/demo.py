@@ -89,7 +89,7 @@ def train(model, data, steps, device, name):
         x = torch.stack([data[i : i + CONTEXT] for i in ix]).to(device)
         y = torch.stack([data[i + 1 : i + CONTEXT + 1] for i in ix]).to(device)
         loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
         if step % 1000 == 0 or step == steps - 1:

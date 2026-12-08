@@ -92,7 +92,7 @@ def val_loss_after(width, steps, splits, vocab, device, eval_batches):
     for _ in range(steps):
         x, y = get_batch(train, device)
         loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
     model.eval()

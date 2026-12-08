@@ -76,7 +76,7 @@ def train(model, steps, device, rng):
         )
         target = src.flip(1)
         loss = F.cross_entropy(model(src, target).flatten(0, 1), target.flatten())
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # as in the paper, page 15
         opt.step()
