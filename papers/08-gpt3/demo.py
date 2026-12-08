@@ -78,19 +78,19 @@ def passes(reply, want):
     return answer(reply).startswith(want)
 
 
-def load(device):  # pragma: no cover - downloads a 2.9 GB model, too big for CI
+def load(name, revision, device):  # pragma: no cover - 3 GB download, not in CI
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     try:  # the first run downloads the model
-        tok = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+        tok = AutoTokenizer.from_pretrained(name, revision=revision)
         model = AutoModelForCausalLM.from_pretrained(
-            MODEL,
-            revision=REVISION,
+            name,
+            revision=revision,
             dtype=torch.bfloat16,
             use_safetensors=True,  # never unpickle downloaded weights
         )
     except OSError as err:  # no network, the Hub is down, or the disk is full
-        raise SystemExit(f"Could not load {MODEL}: {err}") from err
+        raise SystemExit(f"Could not load {name}: {err}") from err
     return tok, model.to(device).eval()
 
 
@@ -114,7 +114,7 @@ def main(argv=None):
     )
     args = p.parse_args(argv)
     t0 = time.time()
-    tok, model = load(args.device)
+    tok, model = load(MODEL, REVISION, args.device)
     print(f"{MODEL} on {args.device}")
 
     before = after = 0

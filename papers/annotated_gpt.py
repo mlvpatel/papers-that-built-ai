@@ -104,7 +104,7 @@ def train(model, data, steps, device):
     opt = torch.optim.Adam(model.parameters(), lr=LR)  # [Adam, all-45 #11]
     for step in range(steps):  # [07 Chinchilla] the step count comes from the budget
         loss = loss_on(model, *batch(data), device)  # [06 GPT-1] pre-training, Eq. 1
-        opt.zero_grad(set_to_none=True)  # [01 Backprop] clear the last gradients
+        opt.zero_grad()  # [01 Backprop] clear the last gradients
         loss.backward()  # [01 Backprop] a gradient for every weight
         opt.step()  # [Adam, all-45 #11] move each weight against its gradient
         if step % 1000 == 0 or step == steps - 1:

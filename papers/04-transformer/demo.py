@@ -90,15 +90,13 @@ def train(name, model, splits, steps, device, eval_batches):
     for step in range(steps):
         x, y = get_batch(train_data, device)
         loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
         if step % 500 == 0:
             print(f"  {name:11} step {step:4d}  loss {loss.item():.3f}", flush=True)
-    if device == "mps":
-        torch.mps.synchronize()
-    elif device == "cuda":
-        torch.cuda.synchronize()
+    if device != "cpu":
+        torch.accelerator.synchronize()
     seconds = time.time() - t0
     model.eval()
     with torch.no_grad():

@@ -7,14 +7,8 @@ import pytest
 import torch
 from demo_loader import RESULT, ROOT, load
 
-GPU = (
-    "mps"
-    if torch.backends.mps.is_available()
-    else "cuda"
-    if torch.cuda.is_available()
-    else None
-)
-DEVICES = ["cpu"] + ([GPU] if GPU else [])  # CI has no GPU; a laptop runs both
+GPU = torch.accelerator.current_accelerator(check_available=True)
+DEVICES = ["cpu"] + ([GPU.type] if GPU else [])  # CI has no GPU; a laptop runs both
 DEMOS = sorted(ROOT.glob("papers/0[0-7]-*/demo.py")) + sorted(
     ROOT.glob("papers/annotated_gpt.py")
 )

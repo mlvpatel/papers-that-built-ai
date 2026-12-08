@@ -97,7 +97,7 @@ def train(name, layers, skip, splits, vocab, steps, device, eval_batches):
             loss = val_loss(model, val_data, device, eval_batches)
             print(f"{label}  step {step:4d}  val loss {loss:.3f}", flush=True)
         loss = loss_on(model, *get_batch(train_data, device))
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
     final = val_loss(model, val_data, device, eval_batches)

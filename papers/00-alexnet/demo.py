@@ -89,7 +89,7 @@ def train(model, x, y, norm, epochs, device, name):
         for idx in torch.randperm(len(x), generator=g).split(BATCH):
             xb, yb = norm(x[idx].to(device)), y[idx].to(device)
             loss = F.cross_entropy(model(xb), yb)
-            opt.zero_grad(set_to_none=True)
+            opt.zero_grad()
             loss.backward()
             opt.step()
             total += loss.item() * len(idx)
@@ -120,7 +120,7 @@ def seconds_for_batches(x, y, norm, device):
     for i in range(TIMED_BATCHES):
         idx = torch.arange(i * BATCH, (i + 1) * BATCH) % len(x)
         loss = F.cross_entropy(model(norm(x[idx].to(device))), y[idx].to(device))
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
     loss.item()  # waits for the GPU to finish before the clock stops

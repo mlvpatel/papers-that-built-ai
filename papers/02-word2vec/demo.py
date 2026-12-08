@@ -138,7 +138,7 @@ def main(argv=None):
         pos_loss = F.logsigmoid((u * vout[o]).sum(1))
         neg_loss = F.logsigmoid(-(vout[neg] @ u.unsqueeze(2)).squeeze(2)).sum(1)
         loss = -(pos_loss + neg_loss).mean()
-        opt.zero_grad(set_to_none=True)
+        opt.zero_grad()
         loss.backward()
         opt.step()
         if step % 1000 == 0 or step == steps - 1:
