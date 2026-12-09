@@ -92,7 +92,7 @@ def excerpt(text, word="Wait", width=300):
     return text[max(0, at - width) : at + width].strip()
 
 
-def load(name, revision, device):  # pragma: no cover - 3 GB download, not in CI
+def load(name, revision, device):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     try:  # the first run downloads the model

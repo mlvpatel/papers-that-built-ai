@@ -58,7 +58,7 @@ INSTRUCTIONS = [
 ]
 
 
-def load(name, revision, device):  # pragma: no cover - 3 GB download, not in CI
+def load(name, revision, device):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     try:  # the first run downloads the model

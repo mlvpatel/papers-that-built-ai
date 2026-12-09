@@ -185,6 +185,12 @@ python -m pytest -q
 ruff check . && ruff format --check .
 ```
 
+A second set of checks trains every Act 1 demo except step 00 with `--quick` on the CPU and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. It took 6 minutes on the same Mac, and CI runs it on every pull request.
+
+```bash
+python -m pytest -q -m results
+```
+
 ## The math behind each step
 
 Each paper's core equation, in the paper's own notation where it has one, with the logic of why it works. Click a step to open it.
