@@ -6,6 +6,8 @@ answers are nonsense. This checks the plumbing (prompts, generation, parsing,
 the RESULT line), not the results.
 """
 
+import re
+
 import pytest
 import torch
 from demo_loader import RESULT, load
@@ -26,6 +28,8 @@ TINY = {
 
 
 def tiny(name, revision, device):
+    # every model a demo loads is pinned to a full commit, so results repeat
+    assert re.fullmatch(r"[0-9a-f]{40}", revision), f"{name} is not pinned"
     tok = AutoTokenizer.from_pretrained(name, revision=revision)
     config = AutoConfig.from_pretrained(name, revision=revision, **TINY)
     torch.manual_seed(0)

@@ -8,13 +8,14 @@ Part 1 (Kaplan): train five sizes of the same character-level Transformer on
 Tiny Shakespeare for the same number of steps and compare validation loss.
 Part 2 (Chinchilla): give every size the same compute, counted as parameters
 times characters seen, so small models train longer and big ones shorter, and
-see which size ends up best. Both curves are saved to scaling.png, and to
-scaling-dark.png for pages shown in dark mode.
+see which size ends up best. With --save-plots, both curves are drawn over the
+page's scaling.png, and over scaling-dark.png for pages shown in dark mode.
 
 Run it from the repo root:
-    python papers/07-scaling/demo.py            # full run, laptop GPU
-    python papers/07-scaling/demo.py --quick    # fewer steps, for a CPU
-    python papers/07-scaling/demo.py --smoke    # a few steps, used by the tests
+    python papers/07-scaling/demo.py               # full run, laptop GPU
+    python papers/07-scaling/demo.py --quick       # fewer steps, for a CPU
+    python papers/07-scaling/demo.py --smoke       # a few steps, used by the tests
+    python papers/07-scaling/demo.py --save-plots  # full run, then redraw the plots
 """
 
 import argparse
@@ -140,6 +141,11 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument(
+        "--save-plots",
+        action="store_true",
+        help="draw the plots over the page's scaling.png and scaling-dark.png",
+    )
     args = p.parse_args(argv)
     mode = "smoke" if args.smoke else "quick" if args.quick else "full"
     steps, eval_batches = STEPS[mode], 1 if args.smoke else 20
@@ -185,7 +191,7 @@ def main(argv=None):
         fixed_steps,
         fixed_compute,
         steps,
-        PLOTS if mode == "full" else {theme: io.BytesIO() for theme in PLOTS},
+        PLOTS if args.save_plots else {theme: io.BytesIO() for theme in PLOTS},
     )
     print(
         f"RESULT before={fixed_steps[0]:.2f} after={fixed_steps[-1]:.2f} "

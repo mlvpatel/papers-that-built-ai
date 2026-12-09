@@ -185,6 +185,12 @@ python -m pytest -q
 ruff check . && ruff format --check .
 ```
 
+A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: its Transformer is faster only on parallel hardware, so that check runs only where there is a GPU. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s. The checks took 6 minutes on the same Mac, and CI runs them on every pull request.
+
+```bash
+python -m pytest -q -m results
+```
+
 ## The math behind each step
 
 Each paper's core equation, in the paper's own notation where it has one, with the logic of why it works. Click a step to open it.

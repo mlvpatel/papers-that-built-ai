@@ -15,7 +15,7 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read # check out the code
     steps:
@@ -44,3 +44,5 @@ jobs:
         run: ruff check . && ruff format --check .
       - name: Smoke-run every demo (Act 2 with tiny models), with coverage
         run: python -m pytest -q --cov=papers --cov-report=term-missing --cov-fail-under=80
+      - name: Train every Act 1 demo with --quick and check it still shows its idea
+        run: python -m pytest -q -m results

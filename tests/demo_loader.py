@@ -4,7 +4,11 @@ import importlib.util
 import re
 from pathlib import Path
 
+import torch
+
 ROOT = Path(__file__).resolve().parents[1]
+# The GPUs every demo looks for, in this order; test_invariants checks each demo
+GPUS = [("mps", torch.backends.mps.is_available()), ("cuda", torch.cuda.is_available())]
 RESULT = re.compile(
     r"^RESULT before=-?[0-9.]+ after=-?[0-9.]+ seconds=[0-9]+ device=\w+( \w+=\S+)*$"
 )

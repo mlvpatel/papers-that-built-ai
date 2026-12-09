@@ -4,11 +4,10 @@ Demos are found by folder name, so a new step needs no change here.
 """
 
 import pytest
-import torch
-from demo_loader import RESULT, ROOT, load
+from demo_loader import GPUS, RESULT, ROOT, load
 
-GPU = torch.accelerator.current_accelerator(check_available=True)
-DEVICES = ["cpu"] + ([GPU.type] if GPU else [])  # CI has no GPU; a laptop runs both
+# the devices a demo accepts; CI has no GPU, a laptop runs both
+DEVICES = ["cpu"] + [device for device, found in GPUS if found]
 DEMOS = sorted(ROOT.glob("papers/0[0-7]-*/demo.py")) + sorted(
     ROOT.glob("papers/annotated_gpt.py")
 )
