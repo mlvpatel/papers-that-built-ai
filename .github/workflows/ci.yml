@@ -13,9 +13,14 @@ concurrency:
 
 jobs:
   test:
-    name: test
-    runs-on: ubuntu-latest
+    # branch protection requires a check named "test", so the Linux run keeps that name
+    name: ${{ matrix.os == 'ubuntu-latest' && 'test' || format('test ({0})', matrix.os) }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
     permissions:
       contents: read # check out the code
     steps:
@@ -37,12 +42,14 @@ jobs:
         with:
           path: ~/.cache/huggingface
           # the demos hold the pinned model revisions, so a new revision means a new cache
-          key: hf-${{ hashFiles('papers/08-gpt3/demo.py', 'papers/09-instructgpt/demo.py', 'papers/10-chain-of-thought/demo.py', 'papers/11-deepseek-r1/demo.py') }}
+          key: hf-${{ runner.os }}-${{ hashFiles('papers/08-gpt3/demo.py', 'papers/09-instructgpt/demo.py', 'papers/10-chain-of-thought/demo.py', 'papers/11-deepseek-r1/demo.py') }}
           # an edit to a demo still starts from the last cache instead of an empty one
-          restore-keys: hf-
+          restore-keys: hf-${{ runner.os }}-
       - name: Lint
+        if: runner.os == 'Linux' # the same on every OS
         run: ruff check . && ruff format --check .
       - name: Smoke-run every demo (Act 2 with tiny models), with coverage
         run: python -m pytest -q --cov=papers --cov-report=term-missing --cov-fail-under=80
       - name: Train every Act 1 demo with --quick and check it still shows its idea
+        if: runner.os == 'Linux' # 16 minutes; the other systems run the smoke tests only
         run: python -m pytest -q -m results

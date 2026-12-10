@@ -169,7 +169,7 @@ Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls
 
 Act 2 uses Pythia-1.4B (2.9 GB, steps 08 and 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
-The results were measured on macOS, on an Apple M5 Pro, and CI runs the tests on Linux on a CPU. Nobody has run the demos on an NVIDIA GPU or on Windows yet; if one fails there, please open an issue.
+The results were measured on macOS, on an Apple M5 Pro, and CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on an NVIDIA GPU or on Windows yet; if one fails there, please open an issue.
 
 To run the tests and the linter as CI does, install the tools CI uses and run them from the repo root. The tests run every demo in its shortest mode, which took about 30 seconds on the Apple M5 Pro the results were measured on. The Act 2 tests download only the models' tokenizer and config files, not the weights.
 
@@ -185,7 +185,7 @@ python -m pytest -q
 ruff check . && ruff format --check .
 ```
 
-A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: its Transformer is faster only on parallel hardware, so that check runs only where there is a GPU. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s. The checks took 6 minutes on the same Mac, and CI runs them on every pull request.
+A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: its Transformer is faster only on parallel hardware, so that check runs only where there is a GPU. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s. The checks took 6 minutes on the same Mac, and CI runs them on Linux on every pull request.
 
 ```bash
 python -m pytest -q -m results

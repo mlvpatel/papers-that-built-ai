@@ -15,13 +15,13 @@ The demos download public data and models: CIFAR-10 through torchvision and thre
 ## How the repo is protected
 
 - Every GitHub Action is pinned to a full commit SHA, and every workflow starts with no token permissions and grants only what each job needs.
-- CI installs from `requirements-ci.txt`, which pins every package to one version and lists the sha256 hash of each allowed file, so a changed or swapped package fails the install. It was generated with:
+- CI on Linux, Windows and macOS installs from `requirements-ci.txt`, which pins every package to one version and lists the sha256 hash of each allowed file, so a changed or swapped package fails the install. It was generated with:
 
   ```bash
-  uv pip compile requirements.txt ci-tools.txt -c constraints.txt --override cpu.txt --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 --index-url https://pypi.org/simple --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --no-header --emit-index-url
+  uv pip compile requirements.txt ci-tools.txt -c constraints.txt --override cpu.txt --generate-hashes --universal --python-version 3.12 --index-url https://pypi.org/simple --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --no-header --emit-index-url
   ```
 
-  where `ci-tools.txt` (repo root) pins pytest, pytest-cov, ruff and their test dependencies, and `cpu.txt` pins the `+cpu` builds of torch and torchvision.
+  where `ci-tools.txt` (repo root) pins pytest, pytest-cov, ruff and their test dependencies, and `cpu.txt` pins the `+cpu` builds of torch and torchvision on Linux and Windows. macOS has no `+cpu` build and installs the standard one.
 - `main` accepts changes only through pull requests whose CI and CodeQL checks pass. Force pushes and branch deletion are blocked.
 - CodeQL scans the Python code and the workflows on every pull request, every push to `main` and once a week.
 - Each release, built by the `release` workflow from a tag on `main`, attaches the source archive and its build provenance, signed through Sigstore. Check an archive with:
