@@ -18,6 +18,17 @@ In PyTorch the whole backward pass is one line:
 loss.backward()  # backpropagation: the error flows back through every layer
 ```
 
+The demo also writes that pass out by hand for model B, so you can see what the line does. Each layer gets an error signal, the δ of the [math section](../../README.md#the-math-behind-each-step), computed from the signal of the layer above, and a weight's gradient is the signal at its output times the value at its input:
+
+```python
+h = torch.tanh(first(x))  # the hidden layer's outputs
+delta_out = (torch.sigmoid(last(h)) - y) / len(x)  # output signal
+delta_hidden = (1 - h**2) * (delta_out @ last.weight)  # hidden signal
+grads = [delta_hidden.T @ x, delta_hidden.sum(0), delta_out.T @ h, delta_out.sum(0)]
+```
+
+Before training, the demo checks these against PyTorch's autograd and stops if any differs by more than 1e-6. With a sigmoid output and a cross-entropy loss, as here, the output signal is just output minus target. The squared error in the math section adds a factor $`f'(z)`$ to it.
+
 ## Run it
 
 ```bash
@@ -28,9 +39,10 @@ Run time on an Apple M5 Pro: about 1 s on the CPU. `--quick` is the same run.
 
 Model A has no hidden layer. Model B has a hidden layer of four units. Both start from the same seed and train for 2,000 steps on the four XOR points. The table shows each model's output for each input; above 0.5 counts as 1.
 
-Measured on an Apple M5 Pro (48 GB), CPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB), CPU, 11 December 2026. The first line is new; the table and the RESULT line are the same as in the first run, on 16 November 2026:
 
 ```text
+Model B's gradients by hand match autograd's (largest gap 0)
 input  target | A: no hidden layer | B: hidden layer
 0 0      0    |        0.50        |      0.00
 0 1      1    |        0.50        |      1.00
