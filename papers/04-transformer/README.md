@@ -52,6 +52,8 @@ On a CPU, use `--quick` (300 steps each). The same pattern, with a smaller speed
 RESULT before=1.85 after=2.12 seconds=13 device=cpu gru_seconds=8 transformer_seconds=5
 ```
 
+The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, the same quick run gave the same two losses but took 21 s for the GRU and 23 s for the Transformer (CI, 9 December 2026). With few cores to work in parallel, the Transformer's steps are no faster; its advantage needs hardware that does many calculations at once, such as a GPU.
+
 ## The paper's numbers
 
 Translation quality (BLEU, higher is better) and training compute on the WMT 2014 test sets (Table 2, page 8):

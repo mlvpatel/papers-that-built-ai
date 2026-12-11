@@ -1,0 +1,59 @@
+name: A demo failed or gave different numbers
+description: A demo crashed, or its result is far from the one on its page.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for running the demos. For a security problem, please don't open an issue; report it privately as the [security policy](https://github.com/mlvpatel/papers-that-built-ai/security/policy) explains.
+  - type: dropdown
+    id: demo
+    attributes:
+      label: Which demo?
+      options:
+        - 00 AlexNet
+        - 01 Backpropagation
+        - 02 Word2Vec
+        - 03 Attention
+        - 04 Transformer
+        - 05 ResNet
+        - 06 GPT-1 and BERT
+        - 07 Scaling laws and Chinchilla
+        - 08 GPT-3
+        - 09 InstructGPT
+        - 10 Chain of Thought
+        - 11 DeepSeek-R1
+        - annotated_gpt.py
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: The command you ran
+      placeholder: python papers/05-resnet/demo.py --quick --device cpu
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What it printed
+      description: The last 20 lines or so, with the error or the RESULT line.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Your system
+      description: The operating system, and the CPU or GPU the demo ran on.
+      placeholder: Windows 11, NVIDIA RTX 3060
+    validations:
+      required: true
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: 'Paste what this prints: python -c "import sys, torch, transformers; print(sys.version, torch.__version__, transformers.__version__)"'
+      render: text
+    validations:
+      required: true

@@ -50,6 +50,8 @@ A run leaves these plots alone. Add `--save-plots` to draw your own over `scalin
 
 With the same steps, every bigger model is better. With the same compute, the best model is the 64-wide one with about 200,000 parameters, not the biggest: the largest model gets only 112 steps and finishes worst. The small side of the valley is shallow. The 32-wide model is 0.02 behind, which is within the run-to-run noise Kaplan et al. report for their own models (0.05, Figure 22, page 26).
 
+Two choices in this small setup differ from the papers. Tiny Shakespeare has about a million training characters, so at the same compute the 32-wide model reads them about 16 times over (3,935 batches of 4,096 characters), while the 192-wide model sees fewer than half of them once. Chinchilla read each of its text sources between 0.13 and 1.24 times, apart from Wikipedia at 3.4 (Table A1, page 22). And every size here trains at one fixed learning rate, 0.001, where Chinchilla matched a decaying schedule to each run's length and found that a schedule more than 25% too long clearly hurt (page 3; Figure A1, page 23). The valley's shape holds up; where its bottom falls belongs to this small setup.
+
 On a CPU, use `--quick` (250 steps per size). With a budget that small the smallest model comes out best, so only the large side of the valley shows:
 
 ```text

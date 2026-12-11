@@ -7,6 +7,8 @@ XOR outputs 1 when exactly one of its two inputs is 1. Model A has no hidden
 layer: it can only draw one straight line through the four points, so it gets
 at most three of them right. Model B adds a hidden layer of four units, trained
 by backpropagation, and can bend the boundary. Same seed, data and steps.
+Before training, model B's gradients are worked out by hand with the chain
+rule and checked against PyTorch's autograd.
 
 Run it from the repo root (it takes seconds on any machine):
     python papers/01-backprop/demo.py
@@ -41,6 +43,30 @@ def train(model, steps, device):
         return torch.sigmoid(model(x)).cpu()
 
 
+def backprop_by_hand(model, x, y):
+    """The chain rule written out for model B: the same gradients autograd finds."""
+    first, _, last = model  # Linear, Tanh, Linear
+    with torch.no_grad():
+        h = torch.tanh(first(x))  # the hidden layer's outputs
+        # output error signal: with a sigmoid and cross-entropy it is just output
+        # minus target, divided by the 4 points because the loss is their mean
+        delta_out = (torch.sigmoid(last(h)) - y) / len(x)
+        # hidden error signal: f'(z) times the weighted signals from the layer
+        # above, where tanh'(z) = 1 - tanh(z)^2
+        delta_hidden = (1 - h**2) * (delta_out @ last.weight)
+    # a weight's gradient is the signal at its output times the value at its input
+    return [delta_hidden.T @ x, delta_hidden.sum(0), delta_out.T @ h, delta_out.sum(0)]
+
+
+def chain_rule_gap(model, device):
+    """Largest difference between the gradients by hand and autograd's."""
+    x, y = X.to(device), Y.to(device)
+    loss = F.binary_cross_entropy_with_logits(model(x), y)
+    autograd = torch.autograd.grad(loss, list(model.parameters()))
+    by_hand = backprop_by_hand(model, x, y)
+    return max((a - b).abs().max().item() for a, b in zip(autograd, by_hand))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     speed = p.add_mutually_exclusive_group()
@@ -64,7 +90,10 @@ def main(argv=None):
     a = train(no_hidden, steps, args.device)
     torch.manual_seed(0)
     hidden = nn.Sequential(nn.Linear(2, HIDDEN), nn.Tanh(), nn.Linear(HIDDEN, 1))
-    b = train(hidden.to(args.device), steps, args.device)
+    gap = chain_rule_gap(hidden.to(args.device), args.device)
+    assert gap < 1e-6, f"the chain rule by hand is off by {gap}"
+    print(f"Model B's gradients by hand match autograd's (largest gap {gap:.1g})")
+    b = train(hidden, steps, args.device)
 
     print("input  target | A: no hidden layer | B: hidden layer")
     for (x1, x2), y, pa, pb in zip(

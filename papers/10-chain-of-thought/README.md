@@ -80,7 +80,7 @@ GSM8K, a benchmark of grade-school math word problems (Figure 2, page 2):
 | Previous best | 55% |
 | PaLM 540B, chain-of-thought prompting | 57% |
 
-It only works in big models. Chain-of-thought prompting gives no gain for small models and helps only at around 100 billion parameters (page 4), and it actually hurts most models under 10 billion (page 16). Smaller models wrote fluent but illogical chains (page 4).
+It only works in big models. Chain-of-thought prompting gives no gain for small models and helps only at around 100 billion parameters (page 4), and it actually hurts most models under 10 billion (page 16). Smaller models wrote fluent but illogical chains (page 4). The demo's 1.5-billion-parameter model does not contradict this: Qwen2.5-1.5B-Instruct was fine-tuned on step-by-step math solutions, the chain-of-thought data of Qwen2.5-Math ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), page 5), so it learned to write the steps in training rather than from examples in the prompt.
 
 It is not only math. With PaLM 540B, StrategyQA went from 68.6% to 77.8% and sports understanding from 80.5% to 95.4% (Table 4, page 22).
 

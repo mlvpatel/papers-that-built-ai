@@ -77,7 +77,7 @@ Small models trained from scratch on your own computer: photos for step 00, four
 - [03 Attention](papers/03-attention/), 2014. Translation models squeezed a whole sentence into one fixed-size summary first, so long sentences lost detail. Attention lets the model look back at every input word while it writes each output word, and weigh which ones matter. In the demo, a model reversing 32-letter strings gets 26% of the letters right without attention and 94% with it.
 - [04 Transformer](papers/04-transformer/), 2017. Language models read text one position at a time, so training could not run in parallel. The Transformer drops the one-at-a-time reading: every position looks at every other one at once, through attention. In the demo, the same 1,500 training steps take 12 s instead of 29 s, at slightly lower quality per step at this tiny size.
 - [05 ResNet](papers/05-resnet/), 2015. Past a certain depth, adding layers made a network train worse, not better. ResNet has each block add a small change to its input instead of replacing it, which is called a skip connection. In the demo, a 24-block model ends at a loss of 3.36 without skip connections and 1.67 with them, where lower is better.
-- [06 GPT-1 and BERT](papers/06-pretraining/), 2018. Each task needed its own examples labeled by people, and every model started out knowing nothing. These papers first let the model learn the language from plain text, then teach it the task. In the demo, a model trained on the task alone tells a real Shakespeare line from the same words shuffled 60% of the time, and one that first read the rest of the plays does it 91% of the time, where 50% is chance.
+- [06 GPT-1 and BERT](papers/06-pretraining/), 2018. Each task needed its own examples labeled by people, and every model started out knowing nothing. These papers first let the model learn the language from plain text, then teach it the task. In the demo, a model trained on the 300 task lines alone tells a real Shakespeare line from the same words shuffled 60% of the time, and one trained on the rest of the plays as well does it 91% of the time, where 50% is chance.
 - [07 Scaling laws and Chinchilla](papers/07-scaling/), 2020 and 2022. Nobody could say in advance how big a model should be or how much text it should read. Kaplan et al. measured it and found that loss falls along a predictable curve as models grow; Chinchilla added that a fixed budget should grow model and data together. In the demo, with the same training steps the loss falls from 2.21 for the smallest model to 1.66 for the largest, and with the same budget the biggest model no longer wins.
 
 ### Act 2: what made it talk
@@ -481,9 +481,16 @@ Each step is one folder in `papers/` with a page (`README.md`) and a program (`d
 | Pre-training and fine-tuning | Pre-training teaches a model the language from a large amount of plain text. Fine-tuning then trains it a little more on one task (step 06). |
 | Reinforcement learning | Training by reward instead of by worked answers: the model tries, gets a score, and shifts towards what scored well (steps 09 and 11). |
 | Open model | A model whose weights anyone can download and run on their own machine, like the three in Act 2. |
+| Greedy decoding and sampling | Two ways to pick each next token. Greedy decoding always takes the most likely one, so the same prompt gives the same reply every time. Sampling draws at random among the likely ones, so replies vary from run to run. Act 2 decodes greedily, except for the R1 model in step 11, which samples at the temperature DeepSeek recommends. |
+| bfloat16 | A way to store each number in 16 bits instead of the usual 32. It keeps the same range of sizes with fewer digits of precision, and halves the memory a model needs. The Act 2 demos load their models this way. |
+| safetensors | A file format for model weights that holds only the numbers. The older format, Python's pickle, can run code while it loads, so the Act 2 demos load only safetensors files. |
 
 ## Data and license
 
 Tiny Shakespeare (`data/tinyshakespeare.txt`, 1.1 MB) is the sample of Shakespeare's plays from Andrej Karpathy's [char-rnn](https://github.com/karpathy/char-rnn) project, copied unchanged. The plays are in the public domain.
+
+CIFAR-10, used in step 00, is not in the repo. Step 00 downloads it through torchvision from the [CIFAR-10 site](https://www.cs.toronto.edu/~kriz/cifar.html) into `data/`, which git ignores. The site gives no license; it asks anyone who uses the dataset to cite Alex Krizhevsky's 2009 tech report, *Learning Multiple Layers of Features from Tiny Images*.
+
+The Act 2 models are not in the repo either: each demo downloads them from Hugging Face at a pinned commit. At those commits, the model cards list Pythia-1.4B and Qwen2.5-1.5B-Instruct under the Apache 2.0 license and DeepSeek-R1-Distill-Qwen-1.5B under the MIT License. DeepSeek's card adds that the model is derived from Qwen2.5, which is under Apache 2.0.
 
 Code under the [MIT License](LICENSE). The written pages under [CC BY 4.0](LICENSE-CONTENT).
