@@ -130,6 +130,7 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--seed", type=int, default=0, help="seed for training (default: 0)")
     args = p.parse_args(argv)
     steps = STEPS["smoke" if args.smoke else "quick" if args.quick else "full"]
     t0 = time.time()
@@ -165,13 +166,13 @@ def main(argv=None):
     book_text = torch.tensor([stoi[c] for c in corpus])
     print(f"A reads {len(task_text):,} characters; B reads {len(book_text):,}")
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     a = CharModel(len(chars)).to(args.device)
     train(a, task_text, steps, args.device, "A")
     before = picks_real(a, pairs, stoi, args.device)
     print(f"A, the 300 task lines only:  picks the real line {before:.1f}%", flush=True)
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     b = CharModel(len(chars)).to(args.device)
     train(b, book_text, steps, args.device, "B")
     after = picks_real(b, pairs, stoi, args.device)
