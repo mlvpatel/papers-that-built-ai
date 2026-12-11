@@ -25,11 +25,42 @@ budget_steps = max(1, round(budget / n))  # smaller models get more steps
 python papers/07-scaling/demo.py
 ```
 
-Run time on an Apple M5 Pro: 106 s for a full run on the GPU, 49 s with `--quick` on the CPU.
+Run time on an Apple M5 Pro: 115 s for a full run on the GPU, 55 s with `--quick` on the CPU.
 
-The demo trains five widths of the step 06 model on Tiny Shakespeare. First every size gets the same 1,000 steps (Kaplan). Then every size gets the same compute, equal to the 64-wide model's 1,000 steps, so the small models train longer and the big ones shorter (Chinchilla). Lower validation loss is better.
+The demo trains five widths of the step 06 model on Tiny Shakespeare. First every size gets the same 1,000 steps (Kaplan). Then every size gets the same compute, equal to the 64-wide model's 1,000 steps, so the small models train longer and the big ones shorter (Chinchilla). Every run lowers its learning rate tenfold over its own steps, as Chinchilla's runs did (page 5), and every size is scored on the same validation batches. Lower validation loss is better.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 11 December 2026:
+
+```text
+width    params | same steps: steps   loss | same compute: steps   loss
+   32    50,816 |              1000  2.346 |                3935  1.968
+   64   199,936 |              1000  2.043 |                1000  2.043
+   96   447,360 |              1000  1.918 |                 447  2.194
+  128   793,088 |              1000  1.835 |                 252  2.292
+  192 1,779,456 |              1000  1.702 |                 112  2.437
+RESULT before=2.35 after=1.70 seconds=115 device=mps best_size_at_fixed_compute=50816
+```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="scaling-dark.png">
+  <img alt="Validation loss against model size: falling with the same steps, rising with the same compute" src="scaling.png">
+</picture>
+
+A run leaves these plots alone. Add `--save-plots` to draw your own over `scaling.png` and `scaling-dark.png`, the copy shown in dark mode. If your numbers differ from the ones above, `git status` then shows the plots as changed.
+
+With the same steps, every bigger model is better. With the same compute, the biggest model is the worst: it gets only 112 steps and ends at 2.437. The smallest, 32 wide, gets 3,935 steps and is the best at 1.968, ahead of the 64-wide model by 0.075, more than the 0.05 run-to-run noise Kaplan et al. report for their own models (Figure 22, page 26). So only the large side of Chinchilla's valley shows here. Its small side would need a model too small for this budget, and none of the five sizes is.
+
+Tiny Shakespeare has about a million training characters, so at the same compute the 32-wide model reads them about 16 times over (3,935 batches of 4,096 characters), while the 192-wide model sees fewer than half of them once. Chinchilla read each of its text sources between 0.13 and 1.24 times, apart from Wikipedia at 3.4 (Table A1, page 22).
+
+On a CPU, use `--quick` (250 steps per size). As in the full run, the smallest model comes out best:
+
+```text
+RESULT before=2.69 after=2.16 seconds=55 device=cpu best_size_at_fixed_compute=50816
+```
+
+### Re-measured on 11 December 2026
+
+Until then every size trained at one fixed learning rate, 0.001, and each size was scored on validation batches drawn at random for it. Now every size is scored on the same batches, and every run decays its learning rate tenfold over its own steps, since Chinchilla matched its schedule to each run's length and found that one more than 25% too long clearly hurt (page 3; Figure A1, page 23). Both choices were fixed before the new run. Every loss rose, by 0.04 to 0.18, while the same change of validation batches moved step 04's losses only in the third decimal, so the decay is the likely cause, probably because these runs are short and a lower rate late in a run slows the learning still to be done. The best size at fixed compute moved from the 64-wide model to the 32-wide one. The page showed this run, from 16 November 2026, with the valley's bottom at 64 wide:
 
 ```text
 width    params | same steps: steps   loss | same compute: steps   loss
@@ -41,22 +72,7 @@ width    params | same steps: steps   loss | same compute: steps   loss
 RESULT before=2.21 after=1.66 seconds=106 device=mps best_size_at_fixed_compute=199936
 ```
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="scaling-dark.png">
-  <img alt="Validation loss against model size: falling with the same steps, a valley with the same compute" src="scaling.png">
-</picture>
-
-A run leaves these plots alone. Add `--save-plots` to draw your own over `scaling.png` and `scaling-dark.png`, the copy shown in dark mode. If your numbers differ from the ones above, `git status` then shows the plots as changed.
-
-With the same steps, every bigger model is better. With the same compute, the best model is the 64-wide one with about 200,000 parameters, not the biggest: the largest model gets only 112 steps and finishes worst. The small side of the valley is shallow. The 32-wide model is 0.02 behind, which is within the run-to-run noise Kaplan et al. report for their own models (0.05, Figure 22, page 26).
-
-Two choices in this small setup differ from the papers. Tiny Shakespeare has about a million training characters, so at the same compute the 32-wide model reads them about 16 times over (3,935 batches of 4,096 characters), while the 192-wide model sees fewer than half of them once. Chinchilla read each of its text sources between 0.13 and 1.24 times, apart from Wikipedia at 3.4 (Table A1, page 22). And every size here trains at one fixed learning rate, 0.001, where Chinchilla matched a decaying schedule to each run's length and found that a schedule more than 25% too long clearly hurt (page 3; Figure A1, page 23). The valley's shape holds up; where its bottom falls belongs to this small setup.
-
-On a CPU, use `--quick` (250 steps per size). With a budget that small the smallest model comes out best, so only the large side of the valley shows:
-
-```text
-RESULT before=2.54 after=2.02 seconds=49 device=cpu best_size_at_fixed_compute=50816
-```
+Its `--quick` CPU run gave `RESULT before=2.54 after=2.02 seconds=49 device=cpu best_size_at_fixed_compute=50816`.
 
 ## The paper's numbers
 

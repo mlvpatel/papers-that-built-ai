@@ -52,6 +52,18 @@ RESULT before=26.0 after=94.2 seconds=63 device=mps
 
 Both models reverse 8-letter strings almost perfectly. Without attention, accuracy falls to 58.4% at 16 letters and 26.0% at 32, close to the 10% of random guessing. With attention it stays at 94.2%. GPU runs vary a little from run to run: an earlier run on 15 November gave 24.5% and 96.7% at length 32. (The loss lines are single batches of random length, so they jump around.)
 
+The gap holds across seeds. Five full runs on the GPU on 11 December 2026, with `--seed 0` to `--seed 4`, all chosen before the first one, scored characters right at length 32:
+
+| Seed | Without attention | With attention |
+|---|---|---|
+| 0 | 25.7% | 94.8% |
+| 1 | 25.1% | 97.0% |
+| 2 | 24.9% | 97.5% |
+| 3 | 25.5% | 96.2% |
+| 4 | 25.7% | 97.6% |
+
+GPU runs are not bit-for-bit repeatable, so seed 0 landed a little away from the run above (26.0% and 94.2%).
+
 On a CPU, use `--quick` (400 steps each). The same pattern, less trained:
 
 ```text

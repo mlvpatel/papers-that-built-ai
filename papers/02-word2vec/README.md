@@ -27,32 +27,36 @@ Run time on an Apple M5 Pro: 12 s for a full run on the GPU, 3 s with `--quick` 
 
 The demo trains 64-dimensional vectors on the dialogue of Tiny Shakespeare. The score is the average similarity of 16 related pairs (king/queen, day/night, father/son and others, fixed before the first run) minus the average similarity of 1,000 random pairs. Zero means the related pairs are no closer than chance.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 11 December 2026:
 
 ```text
-194,240 words, 3,258 in the vocabulary, 449,010 training pairs, 16 related pairs scored
+194,014 words, 3,257 in the vocabulary, 447,242 training pairs, 16 related pairs scored
   step     0  loss 4.159
-  step  1000  loss 2.427
-  step  2000  loss 2.182
-  step  3000  loss 2.111
-  step  4000  loss 2.087
-  step  4999  loss 2.060
-  king  untrained: share, touching, tower, awhile, commands
-        trained:   henry, warwick, spite, seated, warwick's
-  love  untrained: pisa, cabin, lamb, cost, censure
-        trained:   tender, 'hic, lute, livest, princess
- night  untrained: cousin, court, moving, spread, renowned
-        trained:   dim, bed, torch, morrow, midnight
-RESULT before=-0.016 after=0.258 seconds=12 device=mps
+  step  1000  loss 2.409
+  step  2000  loss 2.192
+  step  3000  loss 2.119
+  step  4000  loss 2.105
+  step  4999  loss 2.069
+  king  untrained: sire, brains, gage, trees, equal
+        trained:   henry, warwick, northumberland, richard, seized
+  love  untrained: vaughan, wrongs, freely, faint, amain
+        trained:   pure, devotion, heart's, curses, hate
+ night  untrained: to't, knight, loud, stamp, humility
+        trained:   morning, morrow, midnight, eat, winter's
+RESULT before=-0.016 after=0.253 seconds=12 device=mps
 ```
 
-Untrained, the related pairs score no better than random ones. After 12 seconds of training they score 0.258 higher. *Night* now sits next to dim, bed, torch, morrow and midnight, and *king* next to Henry and Warwick, names that fill the history plays in this text. *Love* is noisier: 200,000 words is a very small corpus next to the paper's billions.
+Untrained, the related pairs score no better than random ones. After 12 seconds of training they score 0.253 higher. *Night* now sits next to morning, morrow and midnight, and *king* next to Henry, Warwick, Northumberland and Richard, names that fill the history plays in this text. *Love* is noisier: 200,000 words is a very small corpus next to the paper's billions.
 
-On a CPU, use `--quick` (1,000 steps). It reaches the same score in 3 seconds, with slightly different neighbours (*night*: midnight, day, nights):
+On a CPU, use `--quick` (1,000 steps). It reaches nearly the same score in 3 seconds, with different neighbours (*night*: repose, wander, midnight, morning, went):
 
 ```text
-RESULT before=-0.016 after=0.259 seconds=3 device=cpu
+RESULT before=-0.016 after=0.255 seconds=3 device=cpu
 ```
+
+### Re-measured on 11 December 2026
+
+The word list used to keep 226 tokens that were a lone `'`, a quote mark rather than a word; the demo now drops them, which is why it counts 226 fewer words. The page showed this result, from 16 November 2026: `RESULT before=-0.016 after=0.258 seconds=12 device=mps`, and `RESULT before=-0.016 after=0.259 seconds=3 device=cpu` with `--quick`.
 
 ## The paper's numbers
 
