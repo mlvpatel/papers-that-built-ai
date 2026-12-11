@@ -75,8 +75,8 @@ class CharTransformer(nn.Module):
         return self.head(self.ln(self.blocks(h)))
 
 
-def get_batch(data, device):
-    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,))
+def get_batch(data, device, gen=None):
+    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,), generator=gen)
     x = torch.stack([data[i : i + CONTEXT] for i in ix])
     y = torch.stack([data[i + 1 : i + CONTEXT + 1] for i in ix])
     return x.to(device), y.to(device)
@@ -99,10 +99,11 @@ def train(name, model, splits, steps, device, eval_batches):
         torch.accelerator.synchronize()
     seconds = time.time() - t0
     model.eval()
+    g = torch.Generator().manual_seed(0)  # the same validation batches for both models
     with torch.no_grad():
         losses = [
             F.cross_entropy(model(x).flatten(0, 1), y.flatten()).item()
-            for x, y in (get_batch(val_data, device) for _ in range(eval_batches))
+            for x, y in (get_batch(val_data, device, g) for _ in range(eval_batches))
         ]
     val = sum(losses) / len(losses)
     print(
