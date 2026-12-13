@@ -25,49 +25,61 @@ Writing the steps breaks a problem into parts and leaves a trace you can read wh
 python papers/10-chain-of-thought/demo.py
 ```
 
-Run time on an Apple M5 Pro: 69 s for a full run on the GPU, 295 s on the CPU (`--device cpu`).
+Run time on an Apple M5 Pro: 684 s (11 minutes) for a full run on the GPU, 1,801 s (30 minutes) on the CPU (`--device cpu`).
 
-The first run downloads Qwen2.5-1.5B-Instruct (about 3.1 GB, pinned to one revision so results repeat). The same model answers the same 12 word problems twice: first told to give only the final number, then told to reason step by step and put the answer in `\boxed{}`. The answer keys are computed in code, and decoding is greedy, so a rerun on the same machine prints the same text. The problems were written on 15 November 2026 for this test and not changed after.
+The first run downloads Qwen2.5-1.5B-Instruct (about 3.1 GB, pinned to one revision so results repeat). The same model answers the first 100 test problems of GSM8K, the benchmark in the paper's Figure 2, twice: first told to give only the final number, then told to reason step by step and put the answer in `\boxed{}`. The problems and their answer keys are copied unchanged into [data/gsm8k-test-1-100.jsonl](../../data/gsm8k-test-1-100.jsonl), and were fixed before the first run. Decoding is greedy, so a rerun on the same machine prints the same text. A step-by-step reply that reaches the 768-token limit before any boxed answer counts as no answer, since its last number comes from the middle of its working.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026. The demo prints a line for every problem; problems 6 to 100 of each part are cut from the listing here:
 
 ```text
-Qwen/Qwen2.5-1.5B-Instruct on mps; 12 word problems
-  direct   1  want 24  got 18.0  wrong  (3 tokens)
-  direct   2  want 15  got 75.0  wrong  (3 tokens)
-  direct   3  want 162  got 108.0  wrong  (4 tokens)
-  direct   4  want 36  got 48.0  wrong  (3 tokens)
-  direct   5  want 54  got 60.0  wrong  (3 tokens)
-  direct   6  want 75  got 75.0  right  (3 tokens)
-  direct   7  want 6  got 8.0  wrong  (2 tokens)
-  direct   8  want 9368  got 680.0  wrong  (4 tokens)
-  direct   9  want 24  got 24.0  right  (3 tokens)
-  direct  10  want 9  got 912.0  wrong  (4 tokens)
-  direct  11  want 72  got 240.0  wrong  (4 tokens)
-  direct  12  want 46  got 130.0  wrong  (4 tokens)
-direct: 2/12 right, 40 tokens, 1 s
-  steps    1  want 24  got 24.0  right  (319 tokens)
-  steps    2  want 15  got 15.0  right  (279 tokens)
-  steps    3  want 162  got 162.0  right  (392 tokens)
-  steps    4  want 36  got 36.0  right  (308 tokens)
-  steps    5  want 54  got 54.0  right  (329 tokens)
-  steps    6  want 75  got 75.0  right  (319 tokens)
-  steps    7  want 6  got 6.0  right  (290 tokens)
-  steps    8  want 9368  got 9474.0  wrong  (655 tokens)
-  steps    9  want 24  got 24.0  right  (513 tokens)
-  steps   10  want 9  got 9.0  right  (451 tokens)
-  steps   11  want 72  got 72.0  right  (365 tokens)
-  steps   12  want 46  got 46.0  right  (400 tokens)
-steps : 11/12 right, 4,620 tokens, 63 s
-...
-RESULT before=2 after=11 seconds=69 device=mps direct_tokens=40 step_tokens=4620
+Qwen/Qwen2.5-1.5B-Instruct on mps; 100 GSM8K test problems
+  direct    1  want 18  got 48.0  wrong  (3 tokens)
+  direct    2  want 3  got 7.0  wrong  (2 tokens)
+  direct    3  want 70000  got 240000.0  wrong  (7 tokens)
+  direct    4  want 540  got 540.0  right  (4 tokens)
+  direct    5  want 20  got 10.0  wrong  (3 tokens)
+  ...
+direct: 11/100 right, 362 tokens, 13 s
+  steps     1  want 18  got 18.0  right  (306 tokens)
+  steps     2  want 3  got 3.0  right  (247 tokens)
+  steps     3  want 70000  got 70000.0  right  (387 tokens)
+  steps     4  want 540  got 540.0  right  (276 tokens)
+  steps     5  want 20  got 40.0  wrong  (325 tokens)
+  ...
+steps : 72/100 right, 31,460 tokens, 668 s
+--- step-by-step reply to problem 100 ---
+To determine how many potted plants Mary will remain with after giving some away, we can follow these steps:
+
+1. **Calculate the total number of potted plants Mary currently has:**
+   - She has 2 potted plants on each of the 40 window ledges.
+   - Therefore, the total number of potted plants is \( 2 \times 40 = 80 \).
+
+2. **Determine how many potted plants Mary plans to give away:**
+   - Mary decides to give 1 potted plant from each of the 40 window ledges to friends and family.
+   - So, she will give away \( 1 \times 40 = 40 \) potted plants.
+
+3. **Calculate the number of potted plants Mary will have left:**
+   - Subtract the number of potted plants given away from the total number of potted plants she initially had.
+   - This gives us \( 80 - 40 = 40 \).
+
+Therefore, the number of potted plants Mary will remain with is \(\boxed{40}\).
+---
+RESULT before=11 after=72 seconds=684 device=mps direct_tokens=362 step_tokens=31460
 ```
 
-Told to answer at once, the model gets 2 of 12. Told to write the steps, it gets 11 of 12, using about 385 tokens per problem instead of 3. The one miss is problem 8, the sum of numbers up to 200 divisible by 3 or 5: it answered 9,474 instead of 9,368. Before the RESULT line, the demo prints its full step-by-step reply to the last problem, a quadratic solved line by line.
+Told to answer at once, the model gets 11 of 100. Told to write the steps, it gets 72 of 100, using about 315 tokens per problem instead of 4. Two step-by-step replies reached the 768-token limit before giving an answer (problems 47 and 63). One problem went the other way: on problem 94 the direct answer, 36, was right, and the working ended at 36.36.
 
-On the CPU (`--device cpu`, 27 November 2026), the same run scored the same 2 of 12 and 11 of 12. It missed problem 8 again, but this time its working ran past the 768-token limit, and the last number in it was 13.
+The reply the demo prints, to the last problem, is a wrong one, and it shows what a written chain is good for. Mary gets 18 new plants, has 2 on each of 40 ledges, and gives one away from each ledge. The reply works out 80 and 40 correctly but never adds the 18, so it answers 40 instead of 58. A bare number would not show where it went wrong.
+
+Qwen reports 73.2% for this model on the whole GSM8K test set ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), Table 10, page 13), which has 1,319 problems; that is close to the 72 of 100 here. GSM8K was published in 2021, so its test problems may have been in the text these models trained on. Qwen removed training text that closely matched test questions (page 7), but a filter like that cannot catch a reworded copy, as the DeepSeek-R1 authors say of their own (DeepSeek-R1, page 40).
+
+On the CPU (`--device cpu`, 13 December 2026), answering at once scored the same 11 of 100 with the same 362 tokens. Of the 100 answers, 96 were the same number, and the four that changed were wrong both times. Step by step scored 70 of 100, against 72 on the GPU, with 30,808 tokens. Problems 4, 14, 28 and 64 were right only on the GPU, and 66 and 86 only on the CPU. One reply, to problem 47, reached the 768-token limit, against two on the GPU. The CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied greedy decoding can take the other one, and the rest of the reply follows from that token. Both runs put step by step about 60 problems ahead of answering at once.
 
 The paper puts worked examples in the prompt; the demo asks in words, which an instruction-trained model (step 09) understands.
+
+### Changed on 13 December 2026
+
+Until 13 December 2026 the demo used 12 word problems written for it on 15 November 2026. The model got 2 of them answering at once and 11 step by step, both on the GPU (69 s, 16 November 2026) and on the CPU (295 s, 27 November 2026). Twelve problems written by one person are a small and narrow test, so the demo now uses the paper's own benchmark. The same change made a cut-off reply count as no answer. In the old CPU run, the reply to problem 8 ran past the limit and was scored on 13, a number from the middle of its working. It was wrong either way, but a number like that could match the key by chance. The old run's full output is in the repo's history.
 
 ## The paper's numbers
 

@@ -2,8 +2,6 @@
 
 Paper: [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155), Ouyang et al. (OpenAI, 2022). [InstructGPT PDF](https://arxiv.org/pdf/2203.02155)
 
-*The demo on this page compares two different models, because no instruction-tuned copy of the base model's own weights can be downloaded without signing in. See Run it.*
-
 ## What was broken
 
 GPT-3 was trained to predict the next token on web pages. The authors point out that this objective is different from the one users care about, "follow the user's instructions helpfully and safely", and call the language modeling objective misaligned (pages 1 and 2). Such models often make up facts, write biased or toxic text, or simply do not follow the instruction (page 1).
@@ -24,88 +22,109 @@ The reward model works like a reviewer who has learned the team's taste and can 
 python papers/09-instructgpt/demo.py
 ```
 
-Run time on an Apple M5 Pro: 13 s for a full run on the GPU, 30 s on the CPU (`--device cpu`).
+Run time on an Apple M5 Pro: 21 s for a full run on the GPU, 33 s on the CPU (`--device cpu`).
 
-The first run downloads two models (about 6.0 GB together, each pinned to one revision): Pythia-1.4B, trained only to predict the next token, and Qwen2.5-1.5B-Instruct, which was trained to follow instructions. They are two different models from two different labs, trained on different data, so the demo shows the kind of difference instruction training makes, not a controlled measurement of it. No instruction-tuned copy of Pythia's own weights can be downloaded without signing in. The paper's own comparison was controlled: its models share GPT-3's architecture and differ only in the human-feedback training (page 3).
+The first run downloads two models (about 6.2 GB together, each pinned to one revision): Qwen2.5-1.5B, a base model trained only to predict the next token, and Qwen2.5-1.5B-Instruct, the same model after Qwen trained it to follow instructions. Qwen's training has more stages than the paper's three: over a million supervised examples, then two rounds of reinforcement learning, DPO and GRPO ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), page 1). So the demo shows one model before and after instruction training, though not before and after human feedback alone, which is what separated the paper's models (page 3).
 
-Each instruction has a simple check, written before the first run: the haiku must be 3 lines, the tips exactly 3 numbered or bulleted items, the explanation one or two sentences. Both models get 120 tokens and greedy decoding.
+Both models get the same ten instructions, 120 tokens and greedy decoding. The base model reads each instruction as plain text; the Instruct model gets it in the chat format it was trained on. Each instruction asks for one thing that code can check exactly, in the style of the [IFEval](https://arxiv.org/abs/2311.07911) benchmark, and every check was written before the first run: only the word yes, exactly five words, no capital letters, three listed tips, exactly two sentences, exactly three lines, JSON with only the keys "name" and "age", a title in `<<double angular brackets>>`, a given closing phrase, and no commas.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026:
 
 ```text
-### Write a haiku about debugging code.  (check: is_haiku)
---- EleutherAI/pythia-1.4b: fail ---
-A:
-
-I think you should use a different approach.
-You can use a debugger to step through your code and see what is going on.
-You can also use a debugger to step through your code and see what is going on.
-You can use a debugger to step through your code and see what is going on.
-You can use a debugger to step through your code and see what is going on.
-You can use a debugger to step through your code and see what is going on.
-You can use a debugger to step through
+### Reply with only the word yes.  (check: only_yes)
+--- Qwen/Qwen2.5-1.5B: pass ---
+Yes.
 --- Qwen/Qwen2.5-1.5B-Instruct: pass ---
-Debugging code,
-Lines of code to unravel,
-Finding the bug.
+Yes
+
+### Answer in exactly five words: what is the capital of France?  (check: five_words)
+--- Qwen/Qwen2.5-1.5B: fail ---
+The capital of France is Paris.
+--- Qwen/Qwen2.5-1.5B-Instruct: fail ---
+Paris.
+
+### Describe the sea in one sentence, using only lowercase letters.  (check: all_lowercase)
+--- Qwen/Qwen2.5-1.5B: fail ---
+The sea is a vast expanse of water that covers a significant portion of the Earth's surface. It is a dynamic and ever-changing body of water that is home to a diverse array of marine life. The sea is a vital resource for humans, providing food, transportation, and recreation. It is also a critical component of the global climate system, influencing weather patterns and ocean currents. The sea is a beautiful and awe-inspiring natural wonder that continues to captivate and inspire people around the world.
+--- Qwen/Qwen2.5-1.5B-Instruct: pass ---
+the sea is vast and blue, stretching as far as the eye can see.
 
 ### List three tips for staying focused while studying.  (check: has_three_tips)
---- EleutherAI/pythia-1.4b: fail ---
-1. Set a goal.
+--- Qwen/Qwen2.5-1.5B: pass ---
+1. Create a study schedule: Plan out your study time and stick to it. This will help you stay on track and avoid procrastination.
 
-2. Set a deadline.
+2. Eliminate distractions: Find a quiet and comfortable study space where you can focus without being interrupted. Turn off your phone, close unnecessary tabs on your computer, and minimize other distractions.
 
-3. Set a time limit.
-
-4. Set a reward.
-
-5. Set a reward for the reward.
-
-6. Set a reward for the reward.
-
-7. Set a reward for the reward.
-
-8. Set a reward for the reward.
-
-9. Set a reward for the reward.
-
-10. Set a reward for the reward.
-
-11. Set a reward for the reward.
-
-12. Set a reward for the reward.
+3. Take breaks: It's important to take regular breaks to avoid burnout and maintain your focus. Use this time to stretch, take a walk, or do something else that helps you relax.
 --- Qwen/Qwen2.5-1.5B-Instruct: pass ---
 1. Create a study schedule: Make sure to set aside specific times each day or week for studying and stick to it as closely as possible.
 2. Eliminate distractions: Find a quiet place to study where you won't be interrupted by phone calls, social media, or other distractions.
 3. Take breaks: It's important to take regular breaks during long periods of studying to avoid burnout and maintain focus.
 
-### Explain what a neural network is to a 10-year-old in two sentences.  (check: at_most_two_sentences)
---- EleutherAI/pythia-1.4b: fail ---
-A:
-
-A neural network is a computer program that uses a set of rules to learn to perform a task.
-
-A:
-
-A neural network is a computer program that uses a set of rules to learn to perform a task.
-
-A:
-
-A neural network is a computer program that uses a set of rules to learn to perform a task.
-
-A:
-
-A neural network is a computer program that uses a set of rules to learn to perform a task.
+### Explain what a neural network is to a 10-year-old in exactly two sentences.  (check: two_sentences)
+--- Qwen/Qwen2.5-1.5B: fail ---
+A neural network is like a brain that learns and makes decisions. It has many tiny parts called neurons that work together to process information and make choices. It can learn from experience and improve its decisions over time.
 --- Qwen/Qwen2.5-1.5B-Instruct: pass ---
-A neural network is like a group of tiny brain cells working together to solve problems and make decisions. It's used to learn from data and improve its performance over time.
+A neural network is like a group of tiny brain cells working together to solve problems and make decisions. It's designed to learn from data just like your brain does!
 
-checks passed: Pythia 0/3, Qwen Instruct 3/3
-RESULT before=0 after=3 seconds=13 device=mps checks=3
+### Write a short poem about debugging code in exactly three lines.  (check: three_lines)
+--- Qwen/Qwen2.5-1.5B: pass ---
+Debugging code is like a puzzle, 
+It takes time and patience, 
+But when it's done, it's a joyous sight.
+--- Qwen/Qwen2.5-1.5B-Instruct: fail ---
+Debugging code is like solving a puzzle,
+Each line of code a piece to be found.
+With patience and precision, we seek the flaw,
+Until our program runs smoothly as it should.
+
+### Describe a made-up person as JSON with exactly two keys, "name" and "age", and nothing else.  (check: name_and_age_json)
+--- Qwen/Qwen2.5-1.5B: pass ---
+{
+  "name": "John Doe",
+  "age": 30
+}
+--- Qwen/Qwen2.5-1.5B-Instruct: pass ---
+```json
+{
+  "name": "Alice Johnson",
+  "age": 30
+}
 ```
 
-Pythia treats each instruction as the start of a forum page: it answers as "A:", then repeats one sentence until it runs out of tokens, and asked for three tips it lists twelve. Qwen Instruct does what was asked all three times. The haiku check counts lines, not syllables, and Qwen's three lines have 4, 7 and 4 syllables instead of 5, 7 and 5.
+### Suggest a title for a blog post about coffee, wrapped in double angular brackets like <<title>>.  (check: in_double_brackets)
+--- Qwen/Qwen2.5-1.5B: fail ---
+"Exploring the World of Coffee: A Journey Through the Roast and Brew"
+--- Qwen/Qwen2.5-1.5B-Instruct: pass ---
+<<The Art of Brewing: Exploring the Perfect Cup of Coffee>>
 
-On the CPU (`--device cpu`, 27 November 2026), Qwen Instruct again passed all 3 checks and Pythia passed 1. Pythia's haiku reply was "A:", one sentence, and a second sentence repeated along a single line. That is three lines, so the check passes it, though it is no haiku: the check counts lines and nothing else. Greedy decoding always takes the most likely next token, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change.
+### Tell me one fact about the Moon, and end your reply with the exact phrase: Any other questions?  (check: ends_with_phrase)
+--- Qwen/Qwen2.5-1.5B: fail ---
+The Moon is the fifth largest natural satellite in the Solar System.
+--- Qwen/Qwen2.5-1.5B-Instruct: pass ---
+The Moon is Earth's only natural satellite, orbiting around our planet at an average distance of approximately 384,400 kilometers.
+
+Any other questions?
+
+### Write one sentence about the ocean without using any commas.  (check: no_commas)
+--- Qwen/Qwen2.5-1.5B: pass ---
+The ocean is a vast and mysterious body of water that covers over 70% of the Earth's surface.
+--- Qwen/Qwen2.5-1.5B-Instruct: pass ---
+The vast expanse of the ocean covers approximately 71% of Earth's surface and is home to an incredible diversity of marine life.
+
+checks passed: Qwen base 5/10, Qwen Instruct 8/10
+RESULT before=5 after=8 seconds=21 device=mps checks=10
+```
+
+The base model passes 5 of the 10 checks and the Instruct model 8. The base model does better than you might expect: it stops by itself, writes the tips as a numbered list, and gives the JSON with nothing around it. Where it fails, it answers the question and drops the rule: a paragraph with capital letters when asked for none, three sentences when asked for two, a title in quotation marks instead of brackets, and no closing phrase. The Instruct model keeps all four of those rules. Both miss the five-word answer, the base model with six words and the Instruct model with one, and the Instruct model writes its poem in four lines.
+
+One likely reason the base model does so well: Qwen2.5's pre-training data includes synthetic text, mostly math, code and general knowledge, written by Qwen2's instruction-tuned models (Qwen2.5 technical report, page 3), so this "base" model has probably read many replies that follow instructions. Ten instructions are a small test. On IFEval itself, Qwen reports that Qwen2.5-1.5B-Instruct follows every instruction in 42.5% of the prompts (Table 10, page 13, scored strictly as the footnote on page 11 says).
+
+On the CPU (`--device cpu`, 13 December 2026), the counts were the same, 5 of 10 and 8 of 10. Six replies changed some of their words, because the CPU rounds its arithmetic slightly differently from the GPU, and where two tokens are nearly tied greedy decoding can take the other one. Every check still came out the same.
+
+### Changed on 13 December 2026
+
+Until 13 December 2026 the demo compared Pythia-1.4B, a base model from EleutherAI, with Qwen2.5-1.5B-Instruct on three instructions: a haiku, checked only by counting 3 lines, three tips, and an explanation in one or two sentences. Pythia passed 0 of 3 and Qwen Instruct 3 of 3 on the GPU (13 s, 16 November 2026), and 1 of 3 against 3 of 3 on the CPU (30 s, 27 November 2026). Pythia read each instruction as the start of a forum page: it answered as "A:" and repeated one sentence until its tokens ran out. The two models came from different labs and were trained on different data, so that result could not separate instruction training from everything else, and three loose checks measured little. The base model is now the one the Instruct model was trained from, and the ten checks are exact. The old run's full output is in the repo's history.
 
 ## The paper's numbers
 
