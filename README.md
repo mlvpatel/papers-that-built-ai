@@ -85,9 +85,9 @@ Small models trained from scratch on your own computer: photos for step 00, four
 Four small open language models, downloaded once (12.7 GB). Each step asks the same questions twice, without and with the paper's idea.
 
 - [08 GPT-3](papers/08-gpt3/), 2020. Every new task meant training the model again on thousands of labeled examples. GPT-3 showed that a large enough model picks up a task from a few solved examples in the prompt, with no retraining. In the demo, a base model gets 3 of 16 items right from the task description alone, and all 16 once a few examples sit above the question.
-- [09 InstructGPT](papers/09-instructgpt/), 2022. A model trained to continue web text often ignores the instruction or makes things up. People rank the model's answers, a reward model learns their preferences, and the model is trained to score well with it. In the demo, a base model follows none of 3 instructions and an instruction-trained one follows all 3.
-- [10 Chain of Thought](papers/10-chain-of-thought/), 2022. Models answered multi-step problems in one go, with every step done silently. Chain of Thought has the model write out its working before the answer. In the demo, the same model gets 2 of 12 math word problems right when it answers at once, and 11 of 12 when it writes its steps first.
-- [11 DeepSeek-R1](papers/11-deepseek-r1/), 2025. Teaching a model to reason needed many worked examples written by people. DeepSeek-R1 rewards only answers a rule can check, and lets the model find its own way to reason. In the demo, a model trained this way solves 4 of 4 competition problems, where an instruction model working step by step solves 3, and it uses about four times the tokens. On a CPU the run came out the other way round, which the step page explains.
+- [09 InstructGPT](papers/09-instructgpt/), 2022. A model trained to continue web text often ignores the instruction or makes things up. People rank the model's answers, a reward model learns their preferences, and the model is trained to score well with it. In the demo, one small model passes 5 of 10 exact instruction checks before instruction training and 8 of 10 after it.
+- [10 Chain of Thought](papers/10-chain-of-thought/), 2022. Models answered multi-step problems in one go, with every step done silently. Chain of Thought has the model write out its working before the answer. In the demo, the same model gets 11 of 100 GSM8K math word problems right when it answers at once, and 72 of 100 when it writes its steps first.
+- [11 DeepSeek-R1](papers/11-deepseek-r1/), 2025. Teaching a model to reason needed many worked examples written by people. DeepSeek-R1 rewards only answers a rule can check, and lets the model find its own way to reason. In the demo, a small model trained this way solves 12 of 30 hard MATH-500 problems, where an instruction model working step by step solves 6, and it uses almost five times the tokens. Most of its misses were still working when they reached the demo's token limit.
 
 ## The 14 papers
 
@@ -114,7 +114,7 @@ Every number above comes from the paper and is cited with its table or page on t
 
 ## Results
 
-Measured on an Apple M5 Pro (48 GB), 16 November 2026, and for steps 02, 04, 05 and 07 again on 11 December 2026, after the fixes listed under the table. Lower loss is better; for accuracy and the counts in Act 2, higher is better. Each page shows the full output.
+Measured on an Apple M5 Pro (48 GB), 16 November 2026, for steps 02, 04, 05 and 07 again on 11 December 2026, and for steps 09 to 11 again on 13 December 2026, after the changes listed under each table. Lower loss is better; for accuracy and the counts in Act 2, higher is better. Each page shows the full output.
 
 ### Act 1: small models trained from scratch
 
@@ -139,11 +139,13 @@ Re-measured on 11 December 2026: steps 04, 05 and 07 now score every model on th
 | Step | Before → after | Full run, GPU | On the CPU |
 |---|---|---|---|
 | [08 GPT-3](papers/08-gpt3/) | Items right, no examples → a few examples: 3/16 → 16/16 | 12 s | 4/16 → 16/16 in 48 s |
-| [09 InstructGPT](papers/09-instructgpt/) | Checks passed, Pythia → Qwen Instruct: 0/3 → 3/3 | 13 s | 1/3 → 3/3 in 30 s |
-| [10 Chain of Thought](papers/10-chain-of-thought/) | Problems right, answer at once → step by step: 2/12 → 11/12 | 69 s | 2/12 → 11/12 in 295 s |
-| [11 DeepSeek-R1](papers/11-deepseek-r1/) | Problems right, Qwen step by step → R1-distill: 3/4 → 4/4 | 271 s | 4/4 → 3/4 in 872 s |
+| [09 InstructGPT](papers/09-instructgpt/) | Checks passed, Qwen base → Qwen Instruct: 5/10 → 8/10 | 21 s | 5/10 → 8/10 in 33 s |
+| [10 Chain of Thought](papers/10-chain-of-thought/) | GSM8K problems right, answer at once → step by step: 11/100 → 72/100 | 684 s | 11/100 → 70/100 in 1,801 s |
+| [11 DeepSeek-R1](papers/11-deepseek-r1/) | MATH-500 level 5 problems right, Qwen step by step → R1-distill: 6/30 → 12/30 | 2,461 s | 6/30 → 9/30 in 7,328 s |
 
-The CPU column was measured with `--device cpu` on the same machine on 27 November 2026. Greedy decoding picks the most likely next token every time, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change. In steps 08 and 09 that raised the "before" count by one, and step 10 scored the same. Step 11 reversed: Qwen solved all four problems, and R1, which samples its answers and so draws different random numbers on the CPU, ran out of its 4,096 tokens on the staircase problem and solved three. Four problems is too small a test to rank the two models; the step page says more.
+The CPU column was measured with `--device cpu` on the same machine, on 27 November 2026 for step 08 and on 13 December 2026 for steps 09 to 11. Greedy decoding picks the most likely next token every time, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change. In step 08 that raised the "before" count by one. Step 09 scored the same, and step 10 solved two fewer problems step by step. In step 11, R1 samples its answers and draws different random numbers on the CPU: it reached its 4,096-token limit before an answer on four problems it solved on the GPU, solved one the GPU run had not, and finished with 9 to Qwen's 6. Each step page compares the two runs.
+
+Changed on 13 December 2026: step 09 now compares one model before and after instruction training, with ten instructions that code checks exactly, and steps 10 and 11 use slices of the benchmarks their papers report, fixed before the first run. A step-by-step reply cut off before its answer now counts as no answer. Until then this table showed, on the GPU and then the CPU: 09, Pythia against Qwen Instruct on three instructions, 0/3 → 3/3 and 1/3 → 3/3; 10, twelve hand-written problems, 2/12 → 11/12 both times; 11, four problems, 3/4 → 4/4 and 4/4 → 3/4. Each page says why it changed.
 
 ## Run it
 

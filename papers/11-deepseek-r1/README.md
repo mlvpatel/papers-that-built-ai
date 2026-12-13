@@ -18,41 +18,111 @@ The model taught itself to think longer. Its average answer grew steadily throug
 python papers/11-deepseek-r1/demo.py
 ```
 
-Run time on an Apple M5 Pro: 271 s for a full run on the GPU, 872 s on the CPU (`--device cpu`).
+Run time on an Apple M5 Pro: 2,461 s (41 minutes) for a full run on the GPU, 7,328 s (122 minutes) on the CPU (`--device cpu`).
 
-The first run downloads two models of the same size (about 6.7 GB together, each pinned to one revision): Qwen2.5-1.5B-Instruct, told to work step by step as in step 10, and DeepSeek-R1-Distill-Qwen-1.5B, a small model trained on DeepSeek-R1's reasoning. Both get the same four competition-style problems and the same prompt. Qwen uses greedy decoding and up to 1,024 tokens; R1 samples with temperature 0.6, the value DeepSeek's model card recommends, and top-p 0.95, as in DeepSeek's evaluations, with a fixed seed and up to 4,096 tokens. The problems and their answer keys, computed in code, were committed before either model saw them.
+The first run downloads two models of the same size (about 6.7 GB together, each pinned to one revision): Qwen2.5-1.5B-Instruct, told to work step by step as in step 10, and DeepSeek-R1-Distill-Qwen-1.5B, a small model fine-tuned on DeepSeek-R1's reasoning. Both get the same prompt and the same 30 problems: the first 30 problems of MATH-500 at level 5, the hardest, whose answer is a whole number. MATH-500 is one of the benchmarks the paper reports. The problems and their answer keys are copied unchanged into [data/math500-level5-first30.jsonl](../../data/math500-level5-first30.jsonl), and were fixed before the first run. Qwen uses greedy decoding and up to 1,024 tokens; R1 samples with temperature 0.6, the value DeepSeek's model card recommends, and top-p 0.95, as in DeepSeek's evaluations, with a fixed seed and up to 4,096 tokens. A reply that reaches its limit before any boxed answer counts as no answer.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026:
 
 ```text
-4 problems on mps
-  instruct  1  want 38  got 38.0  right  (418 tokens)
-  instruct  2  want 97  got 97.0  right  (724 tokens)
-  instruct  3  want 927  got 18.0  wrong  (940 tokens)
-  instruct  4  want 49  got 49.0  right  (547 tokens)
-instruct: 3/4 right, 2,629 tokens, 51 s
-  r1        1  want 38  got 38.0  right  (2,141 tokens)
-  r1        2  want 97  got 97.0  right  (2,248 tokens)
-  r1        3  want 927  got 927.0  right  (2,421 tokens)
-  r1        4  want 49  got 49.0  right  (3,860 tokens)
-r1: 4/4 right, 10,670 tokens, 213 s
+30 MATH-500 level 5 problems on mps
+  instruct   1  want 4  got 1.0  wrong  (916 tokens)
+  instruct   2  want 284  got 286.0  wrong  (477 tokens)
+  instruct   3  want 5  got 0.0  wrong  (856 tokens)
+  instruct   4  want 10  got 48.5  wrong  (408 tokens)
+  instruct   5  want 144  got 5760.0  wrong  (542 tokens)
+  instruct   6  want 5  got 5.0  right  (419 tokens)
+  instruct   7  want 203  got 203.0  right  (356 tokens)
+  instruct   8  want 12  got 12.0  right  (366 tokens)
+  instruct   9  want 4  got 13.0  wrong  (921 tokens)
+  instruct  10  want 10  got 2.0  wrong  (944 tokens)
+  instruct  11  want 501  got 1.0  wrong  (784 tokens)
+  instruct  12  want 2  got 2.0  right  (557 tokens)
+  instruct  13  want 80  got 75.0  wrong  (604 tokens)
+  instruct  14  want 850  got 196.0  wrong  (959 tokens)
+  instruct  15  want 81  got 80.0  wrong  (890 tokens)
+  instruct  16  want 9  got 9.0  right  (390 tokens)
+  instruct  17  want 64  got 9.0  wrong  (722 tokens)
+  instruct  18  want 28800  got 28800.0  right  (454 tokens)
+  instruct  19  want -2  got None  wrong  (1,024 tokens, cut off)
+  instruct  20  want 16  got None  wrong  (1,024 tokens, cut off)
+  instruct  21  want 1  got 3.0  wrong  (857 tokens)
+  instruct  22  want 144  got None  wrong  (1,024 tokens, cut off)
+  instruct  23  want 8  got 4.0  wrong  (768 tokens)
+  instruct  24  want 19  got None  wrong  (1,024 tokens, cut off)
+  instruct  25  want 1736  got 0.288  wrong  (670 tokens)
+  instruct  26  want 4  got None  wrong  (1,024 tokens, cut off)
+  instruct  27  want 6  got 2.0  wrong  (615 tokens)
+  instruct  28  want 160  got None  wrong  (1,024 tokens, cut off)
+  instruct  29  want 6  got 10.0  wrong  (692 tokens)
+  instruct  30  want 0  got None  wrong  (1,024 tokens, cut off)
+instruct: 6/30 right, 22,335 tokens, 479 s
+  r1         1  want 4  got None  wrong  (4,096 tokens, cut off)
+  r1         2  want 284  got 284.0  right  (1,645 tokens)
+  r1         3  want 5  got None  wrong  (4,096 tokens, cut off)
+  r1         4  want 10  got 10.0  right  (2,884 tokens)
+  r1         5  want 144  got None  wrong  (4,096 tokens, cut off)
+  r1         6  want 5  got 5.0  right  (1,542 tokens)
+  r1         7  want 203  got 1603.0  wrong  (2,766 tokens)
+  r1         8  want 12  got 12.0  right  (2,957 tokens)
+  r1         9  want 4  got None  wrong  (4,096 tokens, cut off)
+  r1        10  want 10  got 10.0  right  (3,380 tokens)
+  r1        11  want 501  got None  wrong  (4,096 tokens, cut off)
+  r1        12  want 2  got None  wrong  (4,096 tokens, cut off)
+  r1        13  want 80  got None  wrong  (4,096 tokens, cut off)
+  r1        14  want 850  got None  wrong  (4,096 tokens, cut off)
+  r1        15  want 81  got None  wrong  (4,096 tokens, cut off)
+  r1        16  want 9  got 9.0  right  (1,571 tokens)
+  r1        17  want 64  got None  wrong  (4,096 tokens, cut off)
+  r1        18  want 28800  got 28800.0  right  (1,709 tokens)
+  r1        19  want -2  got None  wrong  (4,096 tokens, cut off)
+  r1        20  want 16  got None  wrong  (4,096 tokens, cut off)
+  r1        21  want 1  got None  wrong  (4,096 tokens, cut off)
+  r1        22  want 144  got 144.0  right  (2,894 tokens)
+  r1        23  want 8  got None  wrong  (4,096 tokens, cut off)
+  r1        24  want 19  got None  wrong  (4,096 tokens, cut off)
+  r1        25  want 1736  got None  wrong  (4,096 tokens, cut off)
+  r1        26  want 4  got 4.0  right  (2,744 tokens)
+  r1        27  want 6  got 6.0  right  (4,096 tokens, cut off)
+  r1        28  want 160  got 160.0  right  (4,096 tokens, cut off)
+  r1        29  want 6  got 6.0  right  (4,096 tokens, cut off)
+  r1        30  want 0  got None  wrong  (4,096 tokens, cut off)
+r1: 12/30 right, 106,012 tokens, 1975 s
 --- R1 checking itself, problem 1 ---
-...the largest integer n such that n squared is less than or equal to 1000.
+..., 5) and one plus sign, I can think about how to group these numbers with parentheses.
 
-Let me compute the square root of 1000. The square root of 1000 is approximately 31.622. Since n has to be an integer, the largest n is 31, because 31 squared is 961, and 32 squared is 1024, which is over 1000. So, A is 31.
+Let me try to list all possible parenthetical insertions. The expression can be parenthesized in several ways:
 
-Wait, hold on. Is 1 counted? Yes, because 1 is 1 squared. So, from 1 to 31 squared, which is 961, up to 1000, that's 31 numbers. So, A = 31.
+1. ((2·3)·4)·5 + 1
+2. (2·(3·4))·(5 + 1)
+3. 2·((3·4)·5) + 1
+4. 2·3·(4·(5 + 1))
+5. (2·(3·(4·5))) + 1
 
-Now, moving on to B: How many perfect cubes are there between 1 and 1000?
+Wait, let me verify each one because sometimes different groupings can result in the same value, so I need to compute each case.
 
-Similarly, the smallest perfect cube is 1, and the largest is 1000. So, I need to f...
+Case 1: ((2·3)·4)·5 + 1
+
+Compute innermost first: (2·3) = 6, then 6·4 = 24, then 24·5 = 120, then add 1: 121.
+
+Case 2: (2·(3·4))·(5 + 1)
+
+Compute innermost: (3·4) = 12, t...
 ---
-RESULT before=3 after=4 seconds=271 device=mps instruct_tokens=2629 r1_tokens=10670
+RESULT before=6 after=12 seconds=2461 device=mps instruct_tokens=22335 r1_tokens=106012
 ```
 
-R1 solves all four, Qwen three. The difference is the staircase problem: Qwen's working went wrong and it answered 18 instead of 927. R1 got there, but it used about four times as many tokens overall (10,670 against 2,629) and took four times as long. The excerpt shows why: it stops to ask itself whether 1 counts as a square before moving on. Four problems is a small test, and R1 samples its answers, so another run can land differently; the paper's own numbers below come from full benchmarks, with each score averaged over several samples (page 41).
+R1 solves 12 of the 30 problems, Qwen 6. R1 used almost five times as many tokens (106,012 against 22,335) and took four times as long. The token limit decided much of the result. Twenty of R1's 30 replies reached 4,096 tokens: three had already written a boxed answer, all of them right, and the other 17 were still working. Of the 10 replies R1 finished, 9 were right. Qwen reached its 1,024-token limit 7 times, each before an answer, and got 6 of the 23 it finished.
 
-On the CPU (`--device cpu`, 27 November 2026), the result reversed. Qwen solved all four, the staircase problem included. R1 solved three: on the staircase problem it was still working when it reached its 4,096-token limit. R1 samples its answers, and the same seed draws different random numbers on the CPU than on the GPU. Qwen decodes greedily, but the CPU rounds its arithmetic slightly differently, so its working can change too. One run on four problems cannot rank the two models.
+The excerpt shows the habit the paper describes: R1 lists five ways to place the parentheses, then stops with "Wait, let me verify each one" before working them out.
+
+The paper's 83.9% for this model on MATH-500 (below) comes from a different test. It covers all 500 problems at every level, lets the model write up to 32,768 tokens, and averages 16 samples per problem (page 40). Here R1 gets one sample per problem and an eighth of the tokens, on the hardest level only. MATH-500 comes from OpenAI's [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) (2023), and the authors say benchmarks released before 2024 may be contaminated, since their filter for test text cannot catch reworded copies (page 40). R1-Distill-Qwen-1.5B was fine-tuned from Qwen2.5-Math-1.5B (Table 6, page 35), not from the Qwen Instruct model it is compared with here.
+
+On the CPU (`--device cpu`, 13 December 2026), R1 solved 9 of the 30 problems and Qwen 6, using 110,646 and 21,279 tokens. Qwen picks its tokens greedily, so it changes only where the CPU's slightly different rounding tips a near tie: it solved problem 3 instead of problem 6, and reached its 1,024-token limit 7 times again, 4 of them on the same problems as on the GPU. R1 samples its tokens, and on the CPU both its random numbers and its rounding differ from the GPU's, even with the same seed. It reached 4,096 tokens on 21 problems. Four of those it had solved on the GPU: problems 2 and 22, which the GPU run finished, and problems 27 and 28, where the GPU run had written its boxed answer before the limit and the CPU run had not. Problem 9 went the other way. R1 came out ahead of Qwen on both devices, by 6 problems on the GPU and 3 on the CPU. With one sample per problem and most replies cut off, a gap of a few problems moves with the device.
+
+### Changed on 13 December 2026
+
+Until 13 December 2026 the demo used four competition-style problems written for it. On the GPU (271 s, 16 November 2026), Qwen solved 3 and R1 all 4, using 2,629 against 10,670 tokens. On the CPU (872 s, 27 November 2026) the result reversed, 4 against 3: R1 was still working on the staircase problem when it reached its token limit. One run on four problems could not rank the two models, so the demo now uses 30 problems from a benchmark the paper reports. The old run's full output is in the repo's history.
 
 ## The paper's numbers
 
