@@ -58,7 +58,8 @@ def words_of(text):
     for block in text.split("\n\n"):
         head, _, rest = block.partition("\n")
         body.append(rest if head.endswith(":") else block)
-    return re.findall(r"[a-z']+", "\n".join(body).lower())
+    words = re.findall(r"[a-z']+", "\n".join(body).lower())
+    return [w for w in words if w.strip("'")]  # a lone ' is a quote mark, not a word
 
 
 def score(vectors, pairs, random_pairs):

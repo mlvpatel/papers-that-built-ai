@@ -49,6 +49,18 @@ RESULT before=59.8 after=91.4 seconds=84 device=mps
 
 Model A learned its 300 lines almost by heart (training loss 0.14) and still picks the real line only 59.8% of the time. Model B never saw a test line and picks it 91.4% of the time.
 
+The gap holds across seeds. Five full runs on the GPU on 11 December 2026, with `--seed 0` to `--seed 4`, all chosen before the first one; the seed changes how each model starts and which batches it trains on, not the test lines:
+
+| Seed | A, the 300 task lines only | B, pre-trained on the text |
+|---|---|---|
+| 0 | 62.6% | 91.4% |
+| 1 | 60.4% | 90.4% |
+| 2 | 61.8% | 92.0% |
+| 3 | 60.6% | 94.2% |
+| 4 | 59.6% | 90.6% |
+
+GPU runs are not bit-for-bit repeatable, so seed 0 landed a little away from the run above (59.8% and 91.4%).
+
 On a CPU, use `--quick` (600 steps per model). The gap is smaller with less pre-training:
 
 ```text

@@ -78,8 +78,8 @@ def size(vocab, width):
     return sum(p.numel() for p in CharModel(vocab, width).blocks.parameters())
 
 
-def get_batch(data, device):
-    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,))
+def get_batch(data, device, gen=None):
+    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,), generator=gen)
     x = torch.stack([data[i : i + CONTEXT] for i in ix])
     y = torch.stack([data[i + 1 : i + CONTEXT + 1] for i in ix])
     return x.to(device), y.to(device)
@@ -90,17 +90,21 @@ def val_loss_after(width, steps, splits, vocab, device, eval_batches):
     torch.manual_seed(0)
     model = CharModel(vocab, width).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
+    # decay tenfold over this run's own steps, as Chinchilla matched it to each run
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, steps, eta_min=LR / 10)
     for _ in range(steps):
         x, y = get_batch(train, device)
         loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
         opt.zero_grad()
         loss.backward()
         opt.step()
+        sched.step()
     model.eval()
+    g = torch.Generator().manual_seed(0)  # the same validation batches for every size
     with torch.no_grad():
         losses = [
             F.cross_entropy(model(x).flatten(0, 1), y.flatten()).item()
-            for x, y in (get_batch(val, device) for _ in range(eval_batches))
+            for x, y in (get_batch(val, device, g) for _ in range(eval_batches))
         ]
     return sum(losses) / len(losses)
 

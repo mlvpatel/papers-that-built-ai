@@ -78,7 +78,7 @@ Small models trained from scratch on your own computer: photos for step 00, four
 - [04 Transformer](papers/04-transformer/), 2017. Language models read text one position at a time, so training could not run in parallel. The Transformer drops the one-at-a-time reading: every position looks at every other one at once, through attention. In the demo, the same 1,500 training steps take 12 s instead of 29 s, at slightly lower quality per step at this tiny size.
 - [05 ResNet](papers/05-resnet/), 2015. Past a certain depth, adding layers made a network train worse, not better. ResNet has each block add a small change to its input instead of replacing it, which is called a skip connection. In the demo, a 24-block model ends at a loss of 3.36 without skip connections and 1.67 with them, where lower is better.
 - [06 GPT-1 and BERT](papers/06-pretraining/), 2018. Each task needed its own examples labeled by people, and every model started out knowing nothing. These papers first let the model learn the language from plain text, then teach it the task. In the demo, a model trained on the 300 task lines alone tells a real Shakespeare line from the same words shuffled 60% of the time, and one trained on the rest of the plays as well does it 91% of the time, where 50% is chance.
-- [07 Scaling laws and Chinchilla](papers/07-scaling/), 2020 and 2022. Nobody could say in advance how big a model should be or how much text it should read. Kaplan et al. measured it and found that loss falls along a predictable curve as models grow; Chinchilla added that a fixed budget should grow model and data together. In the demo, with the same training steps the loss falls from 2.21 for the smallest model to 1.66 for the largest, and with the same budget the biggest model no longer wins.
+- [07 Scaling laws and Chinchilla](papers/07-scaling/), 2020 and 2022. Nobody could say in advance how big a model should be or how much text it should read. Kaplan et al. measured it and found that loss falls along a predictable curve as models grow; Chinchilla added that a fixed budget should grow model and data together. In the demo, with the same training steps the loss falls from 2.35 for the smallest model to 1.70 for the largest, and with the same budget the biggest model no longer wins.
 
 ### Act 2: what made it talk
 
@@ -114,7 +114,7 @@ Every number above comes from the paper and is cited with its table or page on t
 
 ## Results
 
-Measured on an Apple M5 Pro (48 GB), 16 November 2026. Lower loss is better; for accuracy and the counts in Act 2, higher is better. Each page shows the full output.
+Measured on an Apple M5 Pro (48 GB), 16 November 2026, and for steps 02, 04, 05 and 07 again on 11 December 2026, after the fixes listed under the table. Lower loss is better; for accuracy and the counts in Act 2, higher is better. Each page shows the full output.
 
 ### Act 1: small models trained from scratch
 
@@ -122,15 +122,17 @@ Measured on an Apple M5 Pro (48 GB), 16 November 2026. Lower loss is better; for
 |---|---|---|---|
 | [00 AlexNet](papers/00-alexnet/) | Test accuracy 52.2% → 74.4% | 40 s | 52.0% → 73.6% in 76 s |
 | [01 Backprop](papers/01-backprop/) | XOR solved 50% → 100% | 1 s (CPU) | same run |
-| [02 Word2Vec](papers/02-word2vec/) | Pair score -0.016 → 0.258 | 12 s | -0.016 → 0.259 in 3 s |
+| [02 Word2Vec](papers/02-word2vec/) | Pair score -0.016 → 0.253 | 12 s | -0.016 → 0.255 in 3 s |
 | [03 Attention](papers/03-attention/) | Characters right at length 32: 26.0% → 94.2% | 63 s | 23.4% → 65.3% in 17 s |
-| [04 Transformer](papers/04-transformer/) | Loss 1.61 → 1.72, training 29 s → 12 s | 42 s | 1.85 → 2.12 in 13 s |
-| [05 ResNet](papers/05-resnet/) | Loss of a 24-block model 3.36 → 1.67 | 151 s | 3.35 → 2.08 in 106 s |
+| [04 Transformer](papers/04-transformer/) | Loss 1.61 → 1.72, training 28 s → 11 s | 40 s | 1.85 → 2.13 in 12 s |
+| [05 ResNet](papers/05-resnet/) | Loss of a 24-block model 3.36 → 1.67 | 152 s | 3.36 → 2.10 in 117 s |
 | [06 Pre-training](papers/06-pretraining/) | Picks the real line 59.8% → 91.4% | 84 s | 63.8% → 72.6% in 41 s |
-| [07 Scaling](papers/07-scaling/) | Loss 2.21 → 1.66 as size grows | 106 s | 2.54 → 2.02 in 49 s |
+| [07 Scaling](papers/07-scaling/) | Loss 2.35 → 1.70 as size grows | 115 s | 2.69 → 2.16 in 55 s |
 | [annotated_gpt.py](papers/annotated_gpt.py) | Held-out loss 4.195 → 1.794 | 54 s | 4.195 → 2.262 in 35 s |
 
 Step 04's Transformer is slightly worse after the same number of steps but trains more than twice as fast; its page explains why that speed was the paper's argument. GPU runs are not bit-for-bit repeatable, so steps 03, 05 and 06 and annotated_gpt.py can land a little differently each time. The `--quick` CPU runs repeated exactly when re-run. They train for fewer steps, so most end short of the full run; step 07's budget is too small to show the valley, as its page explains.
+
+Re-measured on 11 December 2026: steps 04, 05 and 07 now score every model on the same validation batches, step 02 drops tokens that were a lone quote mark, and step 07 lowers its learning rate tenfold over each run, as Chinchilla did. Each change was fixed before the new run. Until then this table showed, for the full run and then `--quick`: 02, -0.016 → 0.258 and 0.259; 04, training 29 s → 12 s and 1.85 → 2.12; 05, 3.36 → 1.67 and 3.35 → 2.08; 07, 2.21 → 1.66 and 2.54 → 2.02, with the best size at a fixed budget 64 wide, where it is now the smallest, 32 wide. Steps 03, 05 and 06 and annotated_gpt.py were also run with five seeds each; their pages, and the section on annotated_gpt.py below, show the spread.
 
 ### Act 2: small open models
 
@@ -457,7 +459,7 @@ class Block(nn.Module):
         return x + self.ff2(F.gelu(self.ff1(self.ln2(x))))  # [05] [GPT-2 #22] [06 GELU]
 ```
 
-It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text.
+It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794.
 
 ## How the repo is built
 

@@ -110,6 +110,7 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--seed", type=int, default=0, help="seed for training (default: 0)")
     args = p.parse_args(argv)
     steps = STEPS["smoke" if args.smoke else "quick" if args.quick else "full"]
     t0 = time.time()
@@ -117,9 +118,9 @@ def main(argv=None):
     results = {}
     for name, attention in [("without attention", False), ("with attention", True)]:
         print(f"  training {name}", flush=True)
-        torch.manual_seed(0)
+        torch.manual_seed(args.seed)
         model = Seq2Seq(attention).to(args.device)
-        train(model, steps, args.device, random.Random(0))
+        train(model, steps, args.device, random.Random(args.seed))
         results[name] = [accuracy(model, n, args.device) for n in TEST_LENGTHS]
 
     print("length | without attention | with attention   (characters correct)")

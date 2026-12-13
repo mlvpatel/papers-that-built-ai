@@ -133,6 +133,7 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--seed", type=int, default=0, help="seed for training (default: 0)")
     args = p.parse_args(argv)
     t0 = time.time()
 
@@ -143,7 +144,7 @@ def main(argv=None):
     split = int(0.9 * len(data))
     train_data, held_out = data[:split], data[split:]
 
-    torch.manual_seed(0)
+    torch.manual_seed(args.seed)
     model = GPT(len(chars)).to(args.device)
     params = sum(p.numel() for p in model.parameters())
     budget = TOKENS_PER_PARAM * params // (BATCH * CONTEXT)  # [07 Chinchilla]
@@ -157,7 +158,7 @@ def main(argv=None):
     after = held_out_loss(model, held_out, args.device)
     print(f"held-out loss after training: {after:.3f}")
 
-    torch.manual_seed(1)
+    torch.manual_seed(args.seed + 1)  # for the sample text
     text_out = "".join(chars[i] for i in sample(model, stoi["\n"], args.device))
     print(f"--- {SAMPLE_CHARS} characters written by the model ---\n{text_out}\n---")
     print(

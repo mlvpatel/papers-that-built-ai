@@ -25,39 +25,53 @@ def forward(self, x):
 python papers/05-resnet/demo.py
 ```
 
-Run time on an Apple M5 Pro: 151 s for a full run on the GPU, 106 s with `--quick` on the CPU.
+Run time on an Apple M5 Pro: 152 s for a full run on the GPU, 117 s with `--quick` on the CPU.
 
 The demo trains the same character-level Transformer on Tiny Shakespeare three times, from the same seed: 2 blocks without skip connections, 24 blocks without them, and 24 blocks with them. Lower validation loss is better; random guessing scores 4.17.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026, 1,000 steps per run:
+Measured on an Apple M5 Pro (48 GB) GPU, 11 December 2026, 1,000 steps per run:
 
 ```text
 1,115,394 characters, 65 distinct; random guessing scores 4.17
-shallow  2 blocks, skip=False  step    0  val loss 4.342
-shallow  2 blocks, skip=False  step  250  val loss 2.573
-shallow  2 blocks, skip=False  step  500  val loss 2.230
-shallow  2 blocks, skip=False  step  750  val loss 2.021
-shallow  2 blocks, skip=False  final      val loss 1.874
-before  24 blocks, skip=False  step    0  val loss 4.307
-before  24 blocks, skip=False  step  250  val loss 3.353
-before  24 blocks, skip=False  step  500  val loss 3.333
-before  24 blocks, skip=False  step  750  val loss 3.350
-before  24 blocks, skip=False  final      val loss 3.360
-after   24 blocks, skip=True   step    0  val loss 4.414
-after   24 blocks, skip=True   step  250  val loss 2.082
-after   24 blocks, skip=True   step  500  val loss 1.840
-after   24 blocks, skip=True   step  750  val loss 1.719
-after   24 blocks, skip=True   final      val loss 1.671
-RESULT before=3.36 after=1.67 seconds=151 device=mps shallow=1.87
+shallow  2 blocks, skip=False  step    0  val loss 4.341
+shallow  2 blocks, skip=False  step  250  val loss 2.593
+shallow  2 blocks, skip=False  step  500  val loss 2.238
+shallow  2 blocks, skip=False  step  750  val loss 2.020
+shallow  2 blocks, skip=False  final      val loss 1.879
+before  24 blocks, skip=False  step    0  val loss 4.310
+before  24 blocks, skip=False  step  250  val loss 3.361
+before  24 blocks, skip=False  step  500  val loss 3.365
+before  24 blocks, skip=False  step  750  val loss 3.362
+before  24 blocks, skip=False  final      val loss 3.363
+after   24 blocks, skip=True   step    0  val loss 4.411
+after   24 blocks, skip=True   step  250  val loss 2.100
+after   24 blocks, skip=True   step  500  val loss 1.847
+after   24 blocks, skip=True   step  750  val loss 1.739
+after   24 blocks, skip=True   final      val loss 1.669
+RESULT before=3.36 after=1.67 seconds=152 device=mps shallow=1.88
 ```
 
-Without skip connections, the 24-block model is stuck at about 3.35 from step 250 on, while the 2-block model keeps improving. With them, the 24-block model beats the 2-block one: depth helps again once it can be trained.
+Without skip connections, the 24-block model is stuck at about 3.36 from step 250 on, while the 2-block model keeps improving. With them, the 24-block model beats the 2-block one: depth helps again once it can be trained.
+
+The same holds for other seeds. Five full runs on the GPU with `--seed 0` to `--seed 4`, all chosen before the first one:
+
+| Seed | 24 blocks, no skips | 24 blocks, skips | 2 blocks |
+|---|---|---|---|
+| 0 | 3.36 | 1.67 | 1.88 |
+| 1 | 3.36 | 1.66 | 1.91 |
+| 2 | 3.36 | 1.64 | 1.87 |
+| 3 | 3.36 | 1.66 | 1.98 |
+| 4 | 3.36 | 1.66 | 1.90 |
 
 On a CPU, use `--quick` (250 steps per run). Same machine, CPU only:
 
 ```text
-RESULT before=3.35 after=2.08 seconds=106 device=cpu shallow=2.58
+RESULT before=3.36 after=2.10 seconds=117 device=cpu shallow=2.58
 ```
+
+### Re-measured on 11 December 2026
+
+The demo used to draw its validation batches from the same random numbers as its training batches, so each model was scored on different text, and each check during training shifted the batches that came after it. Validation now uses its own fixed batches. The page showed, from 16 November 2026: `RESULT before=3.36 after=1.67 seconds=151 device=mps shallow=1.87`, and `RESULT before=3.35 after=2.08 seconds=106 device=cpu shallow=2.58` with `--quick`.
 
 ## The paper's numbers
 

@@ -67,8 +67,8 @@ class CharModel(nn.Module):
         return self.head(self.ln(self.blocks(h)))
 
 
-def get_batch(data, device):
-    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,))
+def get_batch(data, device, gen=None):
+    ix = torch.randint(len(data) - CONTEXT - 1, (BATCH,), generator=gen)
     x = torch.stack([data[i : i + CONTEXT] for i in ix])
     y = torch.stack([data[i + 1 : i + CONTEXT + 1] for i in ix])
     return x.to(device), y.to(device)
@@ -81,14 +81,17 @@ def loss_on(model, x, y):
 @torch.no_grad()
 def val_loss(model, val, device, batches):
     model.eval()
-    total = sum(loss_on(model, *get_batch(val, device)).item() for _ in range(batches))
+    g = torch.Generator().manual_seed(0)  # the same validation batches every time
+    total = sum(
+        loss_on(model, *get_batch(val, device, g)).item() for _ in range(batches)
+    )
     model.train()
     return total / batches
 
 
-def train(name, layers, skip, splits, vocab, steps, device, eval_batches):
+def train(name, layers, skip, splits, vocab, steps, device, eval_batches, seed):
     train_data, val_data = splits
-    torch.manual_seed(0)  # same start for every run; only depth and skip differ
+    torch.manual_seed(seed)  # same start for every run; only depth and skip differ
     model = CharModel(vocab, layers, skip).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=LR)
     label = f"{name:7} {layers:2d} blocks, skip={skip!s:5}"
@@ -121,6 +124,7 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--seed", type=int, default=0, help="seed for training (default: 0)")
     args = p.parse_args(argv)
     mode = "smoke" if args.smoke else "quick" if args.quick else "full"
     eval_batches = 1 if args.smoke else 20
@@ -147,6 +151,7 @@ def main(argv=None):
             STEPS[mode],
             args.device,
             eval_batches,
+            args.seed,
         )
         for name, layers, skip in RUNS
     }

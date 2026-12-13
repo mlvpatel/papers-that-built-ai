@@ -26,33 +26,37 @@ out = F.scaled_dot_product_attention(q, k, v, is_causal=True)  # all positions a
 python papers/04-transformer/demo.py
 ```
 
-Run time on an Apple M5 Pro: 42 s for a full run on the GPU, 13 s with `--quick` on the CPU.
+Run time on an Apple M5 Pro: 40 s for a full run on the GPU, 12 s with `--quick` on the CPU.
 
-Two character models of about the same size, trained on Tiny Shakespeare with the same text, seed and 1,500 steps (each model draws its own random batches from it): a GRU (a recurrent network) and a 2-block Transformer. Lower validation loss is better.
+Two character models of about the same size, trained on Tiny Shakespeare with the same text, seed and 1,500 steps (each model draws its own random batches from it): a GRU (a recurrent network) and a 2-block Transformer. Both are scored on the same validation batches. Lower validation loss is better.
 
-Measured on an Apple M5 Pro (48 GB) GPU, 16 November 2026:
+Measured on an Apple M5 Pro (48 GB) GPU, 11 December 2026:
 
 ```text
   GRU         step    0  loss 4.188
   GRU         step  500  loss 1.622
   GRU         step 1000  loss 1.459
-GRU         428,097 parameters, val loss 1.605, trained in 29 s
+GRU         428,097 parameters, val loss 1.609, trained in 28 s
   Transformer step    0  loss 4.341
   Transformer step  500  loss 1.851
   Transformer step 1000  loss 1.685
-Transformer 421,697 parameters, val loss 1.724, trained in 12 s
-RESULT before=1.61 after=1.72 seconds=42 device=mps gru_seconds=29 transformer_seconds=12
+Transformer 421,697 parameters, val loss 1.720, trained in 11 s
+RESULT before=1.61 after=1.72 seconds=40 device=mps gru_seconds=28 transformer_seconds=11
 ```
 
-The two results point in different directions, and both are real. Step for step, the GRU learns slightly better here: 1.61 against 1.72. Each Transformer step is 2.4 times faster, 12 seconds against 29 for the same 1,500 steps. That speed is the paper's argument. At its scale the Transformer won on quality too, but at this scale, with 64-character contexts and 0.4 million parameters, the recurrent model still holds its own per step.
+The two results point in different directions, and both are real. Step for step, the GRU learns slightly better here: 1.61 against 1.72. Each Transformer step is 2.5 times faster, 11 seconds against 28 for the same 1,500 steps. That speed is the paper's argument. At its scale the Transformer won on quality too, but at this scale, with 64-character contexts and 0.4 million parameters, the recurrent model still holds its own per step.
 
 On a CPU, use `--quick` (300 steps each). The same pattern, with a smaller speed gap:
 
 ```text
-RESULT before=1.85 after=2.12 seconds=13 device=cpu gru_seconds=8 transformer_seconds=5
+RESULT before=1.85 after=2.13 seconds=12 device=cpu gru_seconds=7 transformer_seconds=5
 ```
 
-The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, the same quick run gave the same two losses but took 21 s for the GRU and 23 s for the Transformer (CI, 9 December 2026). With few cores to work in parallel, the Transformer's steps are no faster; its advantage needs hardware that does many calculations at once, such as a GPU.
+The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, a quick run on 9 December 2026, before the re-measurement below, matched the Mac's losses but took 21 s for the GRU and 23 s for the Transformer. With few cores to work in parallel, the Transformer's steps are no faster; its advantage needs hardware that does many calculations at once, such as a GPU.
+
+### Re-measured on 11 December 2026
+
+The two models used to be scored on validation batches drawn at random for each of them, so they were not scored on the same text. Both now use the same batches. Training is unchanged; the validation losses moved in the third decimal, from 1.605 to 1.609 for the GRU and from 1.724 to 1.720 for the Transformer. The page showed, from 16 November 2026: `RESULT before=1.61 after=1.72 seconds=42 device=mps gru_seconds=29 transformer_seconds=12`, and `RESULT before=1.85 after=2.12 seconds=13 device=cpu gru_seconds=8 transformer_seconds=5` with `--quick`.
 
 ## The paper's numbers
 
