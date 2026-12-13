@@ -3,10 +3,12 @@
 Paper: Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large
 Language Models" (Google, 2022), https://arxiv.org/abs/2201.11903
 
-One model, Qwen2.5-1.5B-Instruct, answers the same 12 word problems twice:
-first told to give only the final number, then told to reason step by step.
-The answer keys are computed in code, below each question. Greedy decoding,
-so every run gives the same text on the same machine.
+One model, Qwen2.5-1.5B-Instruct, answers the first 100 test problems of
+GSM8K, the grade-school math benchmark the paper uses, twice: first told to
+give only the final number, then told to reason step by step. The problems and
+their answer keys are in data/gsm8k-test-1-100.jsonl, copied from the GSM8K
+test file before the first run. Greedy decoding, so every run gives the same
+text on the same machine.
 
 Run it from the repo root:
     python papers/10-chain-of-thought/demo.py
@@ -15,10 +17,11 @@ The first run downloads the model (about 3.1 GB) into the Hugging Face cache.
 """
 
 import argparse
-import itertools
+import json
 import re
 import sys
 import time
+from pathlib import Path
 
 import torch
 
@@ -27,112 +30,32 @@ REVISION = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"  # pinned, so results repe
 DIRECT = "\nAnswer with only the final number, no explanation."
 STEPS = "\nPlease reason step by step, and put your final answer within \\boxed{}."
 DIRECT_TOKENS, STEP_TOKENS = 16, 768
+DATA = Path(__file__).resolve().parents[2] / "data" / "gsm8k-test-1-100.jsonl"
 
 GPUS = [("mps", torch.backends.mps.is_available()), ("cuda", torch.cuda.is_available())]
 
 
-def _pizza():
-    slices = 24
-    for share in (3, 4, 2):  # Alice a third, Bob a quarter of the rest, Cara half
-        slices -= slices // share
-    return slices
+def gsm8k_key(answer):
+    """GSM8K ends each worked answer with '#### ' and the final number."""
+    return float(answer.split("####")[-1].strip().replace(",", ""))
 
 
 PROBLEMS = [
-    (
-        (
-            "A bakery sells muffins for $3 each and cookies for $2 each. Maria buys 4 "
-            "muffins and 7 cookies and pays with a $50 bill. How much change does she "
-            "get, in dollars?"
-        ),
-        50 - (4 * 3 + 7 * 2),
-    ),
-    (
-        (
-            "A train leaves at 9:40 a.m. and the trip takes 2 hours and 35 minutes. How "
-            "many minutes after 12:00 noon does it arrive?"
-        ),
-        (9 * 60 + 40 + 2 * 60 + 35) - 12 * 60,
-    ),
-    (
-        (
-            "A rectangle has a perimeter of 54 cm, and its length is twice its width. "
-            "What is its area in square centimeters?"
-        ),
-        next(w * 2 * w for w in range(1, 99) if 2 * (w + 2 * w) == 54),
-    ),
-    (
-        (
-            "Tom has three times as many marbles as Ana. After Tom gives Ana 12 marbles, "
-            "they have the same number. How many marbles did Tom have at the start?"
-        ),
-        next(3 * a for a in range(1, 99) if 3 * a - 12 == a + 12),
-    ),
-    (
-        (
-            "A shirt costs $80. It is discounted by 25%, and then a further 10% is taken "
-            "off the discounted price. What is the final price in dollars?"
-        ),
-        80 * 0.75 * 0.9,
-    ),
-    (
-        (
-            "A car drives 150 km at 60 km/h and then another 150 km at 100 km/h. What is "
-            "its average speed for the whole trip, in km/h?"
-        ),
-        300 / (150 / 60 + 150 / 100),
-    ),
-    (
-        (
-            "A pizza is cut into 24 slices. Alice eats a third of the slices. Bob then "
-            "eats a quarter of the slices that are left. Cara then eats half of what "
-            "remains. How many slices are left?"
-        ),
-        _pizza(),
-    ),
-    (
-        (
-            "What is the sum of all integers from 1 to 200 that are divisible by 3 or "
-            "by 5?"
-        ),
-        sum(i for i in range(1, 201) if i % 3 == 0 or i % 5 == 0),
-    ),
-    (
-        "How many positive divisors does 360 have?",
-        sum(1 for d in range(1, 361) if 360 % d == 0),
-    ),
-    (
-        "What is the remainder when 7 to the power 100 is divided by 13?",
-        pow(7, 100, 13),
-    ),
-    (
-        (
-            "In how many ways can 5 people sit in a row if two of them, Ann and Ben, "
-            "must not sit next to each other?"
-        ),
-        sum(
-            1
-            for seats in itertools.permutations(range(5))
-            if abs(seats.index(0) - seats.index(1)) != 1
-        ),
-    ),
-    (
-        (
-            "The product of two consecutive positive even integers is 528. What is "
-            "their sum?"
-        ),
-        next(2 * n + 2 for n in range(2, 99, 2) if n * (n + 2) == 528),
-    ),
+    (row["question"], gsm8k_key(row["answer"]))
+    for row in map(json.loads, DATA.read_text(encoding="utf-8").splitlines())
 ]
 
 
-def number(text, first=False):
+def number(text, first=False, cut=False):
     """The answer in a model's reply: the last \\boxed{} if any, else a number.
 
     A box with braces inside, like \\boxed{\\frac{1}{2}}, is not read; the last number
-    in the reply is used instead. Every answer key here is a whole number.
+    in the reply is used instead. Every answer key here is a whole number. A reply
+    cut off before any box has no answer: its last number is mid-working.
     """
     boxed = re.findall(r"\\boxed\{([^{}]*)\}", text)
+    if cut and not boxed:
+        return None
     found = re.findall(r"-?\d[\d,]*(?:\.\d+)?", boxed[-1] if boxed else text)
     if not found:
         return None
@@ -179,12 +102,14 @@ def run(tok, model, suffix, max_new, first, label):
             f"  {label}  problem {i} of {len(PROBLEMS)}...", file=sys.stderr, flush=True
         )
         reply, n = ask(tok, model, question + suffix, max_new)
-        got = number(reply, first)
+        # Direct replies are cut at 16 tokens on purpose, so only step-by-step
+        # replies lose their answer when cut off.
+        got = number(reply, first, cut=not first and n >= max_new)
         right += is_right(got, want)
         tokens += n
         mark = "right" if is_right(got, want) else "wrong"
         cut = ", cut off" if n >= max_new else ""
-        print(f"  {label}  {i:2d}  want {want:g}  got {got}  {mark}  ({n} tokens{cut})")
+        print(f"  {label}  {i:3d}  want {want:g}  got {got}  {mark}  ({n} tokens{cut})")
     print(
         f"{label}: {right}/{len(PROBLEMS)} right, {tokens:,} tokens, "
         f"{time.time() - t0:.0f} s",
@@ -205,7 +130,7 @@ def main(argv=None):
     args = p.parse_args(argv)
     t0 = time.time()
     tok, model = load(MODEL, REVISION, args.device)
-    print(f"{MODEL} on {args.device}; {len(PROBLEMS)} word problems")
+    print(f"{MODEL} on {args.device}; {len(PROBLEMS)} GSM8K test problems")
 
     before, direct_tokens, _ = run(tok, model, DIRECT, DIRECT_TOKENS, True, "direct")
     after, step_tokens, last = run(tok, model, STEPS, STEP_TOKENS, False, "steps ")

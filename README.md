@@ -82,7 +82,7 @@ Small models trained from scratch on your own computer: photos for step 00, four
 
 ### Act 2: what made it talk
 
-Three small open language models, downloaded once (9.6 GB). Each step asks the same questions twice, without and with the paper's idea.
+Four small open language models, downloaded once (12.7 GB). Each step asks the same questions twice, without and with the paper's idea.
 
 - [08 GPT-3](papers/08-gpt3/), 2020. Every new task meant training the model again on thousands of labeled examples. GPT-3 showed that a large enough model picks up a task from a few solved examples in the prompt, with no retraining. In the demo, a base model gets 3 of 16 items right from the task description alone, and all 16 once a few examples sit above the question.
 - [09 InstructGPT](papers/09-instructgpt/), 2022. A model trained to continue web text often ignores the instruction or makes things up. People rank the model's answers, a reward model learns their preferences, and the model is trained to score well with it. In the demo, a base model follows none of 3 instructions and an instruction-trained one follows all 3.
@@ -147,7 +147,7 @@ The CPU column was measured with `--device cpu` on the same machine on 27 Novemb
 
 ## Run it
 
-You need Python 3.12. Act 1 runs from the repo alone, apart from CIFAR-10 for step 00 (about 170 MB). Act 2 downloads 9.6 GB of models on first use. From a clone of this repo:
+You need Python 3.12. Act 1 runs from the repo alone, apart from CIFAR-10 for step 00 (about 170 MB). Act 2 downloads 12.7 GB of models on first use. From a clone of this repo:
 
 ```bash
 python3.12 -m venv .venv
@@ -169,7 +169,7 @@ python papers/05-resnet/demo.py
 
 Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls back to the CPU, except step 01, whose four XOR points always run on the CPU. Pass `--device cpu`, `mps` or `cuda` to choose. On a CPU, add `--quick` to an Act 1 demo for a shorter run; Act 2 has no quick mode, and its CPU times are in the [results](#act-2-small-open-models). Steps 01 to 07 work offline: steps 01 and 03 make their own data, and the others read Tiny Shakespeare, which is in the repo. Step 00 downloads CIFAR-10 on its first run.
 
-Act 2 uses Pythia-1.4B (2.9 GB, steps 08 and 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
+Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
 The results were measured on macOS, on an Apple M5 Pro, and CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on an NVIDIA GPU or on Windows yet; if one fails there, please open an issue.
 
@@ -491,8 +491,10 @@ Each step is one folder in `papers/` with a page (`README.md`) and a program (`d
 
 Tiny Shakespeare (`data/tinyshakespeare.txt`, 1.1 MB) is the sample of Shakespeare's plays from Andrej Karpathy's [char-rnn](https://github.com/karpathy/char-rnn) project, copied unchanged. The plays are in the public domain.
 
+The test sets for steps 10 and 11 are copied unchanged into `data/`, and were fixed before either demo first ran on them. `gsm8k-test-1-100.jsonl` holds the first 100 problems of the [GSM8K](https://github.com/openai/grade-school-math) test set. `math500-level5-first30.jsonl` holds the first 30 problems of [MATH-500](https://github.com/openai/prm800k) at level 5, the hardest, whose answer is a whole number. Both sources are under the MIT License; [data/LICENSE-test-sets.txt](data/LICENSE-test-sets.txt) names the exact files and commits and carries their notices.
+
 CIFAR-10, used in step 00, is not in the repo. Step 00 downloads it through torchvision from the [CIFAR-10 site](https://www.cs.toronto.edu/~kriz/cifar.html) into `data/`, which git ignores. The site gives no license; it asks anyone who uses the dataset to cite Alex Krizhevsky's 2009 tech report, *Learning Multiple Layers of Features from Tiny Images*.
 
-The Act 2 models are not in the repo either: each demo downloads them from Hugging Face at a pinned commit. At those commits, the model cards list Pythia-1.4B and Qwen2.5-1.5B-Instruct under the Apache 2.0 license and DeepSeek-R1-Distill-Qwen-1.5B under the MIT License. DeepSeek's card adds that the model is derived from Qwen2.5, which is under Apache 2.0.
+The Act 2 models are not in the repo either: each demo downloads them from Hugging Face at a pinned commit. At those commits, the model cards list Pythia-1.4B, Qwen2.5-1.5B and Qwen2.5-1.5B-Instruct under the Apache 2.0 license and DeepSeek-R1-Distill-Qwen-1.5B under the MIT License. DeepSeek's card adds that the model is derived from Qwen2.5, which is under Apache 2.0.
 
 Code under the [MIT License](LICENSE). The written pages under [CC BY 4.0](LICENSE-CONTENT).
