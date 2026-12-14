@@ -175,6 +175,8 @@ Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.
 
 The results were measured on macOS, on an Apple M5 Pro, and CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on an NVIDIA GPU or on Windows yet; if one fails there, please open an issue.
 
+To run them on an NVIDIA GPU for free, open [colab.ipynb](colab.ipynb) in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mlvpatel/papers-that-built-ai/blob/main/colab.ipynb). It runs every demo at full length on a T4, with the same pinned versions, and downloads all the output as one zip file.
+
 To run the tests and the linter as CI does, install the tools CI uses and run them from the repo root. The tests run every demo in its shortest mode, which took about 30 seconds on the Apple M5 Pro the results were measured on. The Act 2 tests download only the models' tokenizer and config files, not the weights.
 
 ```bash

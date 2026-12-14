@@ -4,6 +4,8 @@ A demo is one file you can read on its own, so the device choice and the model
 loading are repeated in each. These tests catch a copy that drifts.
 """
 
+import json
+
 import pytest
 from demo_loader import GPUS, ROOT, load
 
@@ -64,3 +66,13 @@ def test_act2_turns_a_failed_download_into_one_line(where, monkeypatch):
 
     with pytest.raises(SystemExit, match="Could not load some/model"):
         load(where).load("some/model", PIN, "cpu")
+
+
+def test_colab_notebook_runs_every_demo_without_outputs():
+    cells = json.loads((ROOT / "colab.ipynb").read_text(encoding="utf-8"))["cells"]
+    code = [c for c in cells if c["cell_type"] == "code"]
+    text = "".join("".join(c["source"]) for c in code)
+
+    for path in DEMOS:  # a new or renamed demo must reach the notebook too
+        assert f"python {path.relative_to(ROOT).as_posix()}" in text
+    assert not any(c["outputs"] for c in code)  # a run's output stays out of the repo
