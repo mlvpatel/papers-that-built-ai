@@ -65,6 +65,14 @@ With only the description, the model mostly copies the input or keeps talking: 3
 
 On the CPU (`--device cpu`, 27 November 2026), the same run scored 4 of 16 with only the description and 16 of 16 with examples. The extra point is the walking-shoes review, which the CPU run answered "positive". Greedy decoding always takes the most likely next token, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change.
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, [colab.ipynb](../../colab.ipynb) also scored 4 of 16 with only the description and 16 of 16 with examples, and its extra point is the walking-shoes review too:
+
+```text
+RESULT before=4 after=16 seconds=53 device=cuda items=16
+```
+
+The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 53 s include loading the model, which on a new Colab machine means downloading it.
+
 ## The paper's numbers
 
 GPT-3 175B on basic arithmetic, where the answer must be exactly right (Table 3.9, page 23):

@@ -51,7 +51,13 @@ input  target | A: no hidden layer | B: hidden layer
 RESULT before=50 after=100 seconds=1 device=cpu
 ```
 
-Model A gives up: with no line that works, its best answer under this loss is 0.50 for every input, which scores 2 of 4. Model B gets all four right. The run takes about a second on any machine, so `--quick` is the same as the full run.
+Model A gives up: with no line that works, its best answer under this loss is 0.50 for every input, which scores 2 of 4. Model B gets all four right. The run is short, so `--quick` is the same as the full run.
+
+In Google Colab, 15 December 2026, where step 01 also runs on the CPU, [colab.ipynb](../../colab.ipynb) printed the same table. The one difference is the check of the hand-written gradients, whose largest gap against autograd was 2e-09 instead of 0:
+
+```text
+RESULT before=50 after=100 seconds=4 device=cpu
+```
 
 ## The paper's numbers
 

@@ -58,6 +58,12 @@ On a CPU, use `--quick` (250 steps per size). As in the full run, the smallest m
 RESULT before=2.69 after=2.16 seconds=55 device=cpu best_size_at_fixed_compute=50816
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) gave the same losses and the same best size as the Mac's GPU:
+
+```text
+RESULT before=2.35 after=1.70 seconds=116 device=cuda best_size_at_fixed_compute=50816
+```
+
 ### Re-measured on 11 December 2026
 
 Until then every size trained at one fixed learning rate, 0.001, and each size was scored on validation batches drawn at random for it. Now every size is scored on the same batches, and every run decays its learning rate tenfold over its own steps, since Chinchilla matched its schedule to each run's length and found that one more than 25% too long clearly hurt (page 3; Figure A1, page 23). Both choices were fixed before the new run. Every loss rose, by 0.04 to 0.18, while the same change of validation batches moved step 04's losses only in the third decimal, so the decay is the likely cause, probably because these runs are short and a lower rate late in a run slows the learning still to be done. The best size at fixed compute moved from the 64-wide model to the 32-wide one. The page showed this run, from 16 November 2026, with the valley's bottom at 64 wide:

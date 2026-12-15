@@ -120,6 +120,14 @@ The paper's 83.9% for this model on MATH-500 (below) comes from a different test
 
 On the CPU (`--device cpu`, 13 December 2026), R1 solved 9 of the 30 problems and Qwen 6, using 110,646 and 21,279 tokens. Qwen picks its tokens greedily, so it changes only where the CPU's slightly different rounding tips a near tie: it solved problem 3 instead of problem 6, and reached its 1,024-token limit 7 times again, 4 of them on the same problems as on the GPU. R1 samples its tokens, and on the CPU both its random numbers and its rounding differ from the GPU's, even with the same seed. It reached 4,096 tokens on 21 problems. Four of those it had solved on the GPU: problems 2 and 22, which the GPU run finished, and problems 27 and 28, where the GPU run had written its boxed answer before the limit and the CPU run had not. Problem 9 went the other way. R1 came out ahead of Qwen on both devices, by 6 problems on the GPU and 3 on the CPU. With one sample per problem and most replies cut off, a gap of a few problems moves with the device.
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, [colab.ipynb](../../colab.ipynb) gave R1 15 of the 30 problems and Qwen 4, using 104,310 and 21,927 tokens:
+
+```text
+RESULT before=4 after=15 seconds=6120 device=cuda instruct_tokens=21927 r1_tokens=104310
+```
+
+Qwen lost problems 6 and 18 and reached its 1,024-token limit 6 times; 16 of its 30 answers were the same as on the Mac's GPU. R1 reached 4,096 tokens on 17 problems, against 20 on the Mac's GPU. It solved problems 3, 9, 19, 21 and 23, which the Mac's GPU run had not, and missed 26 and 28, which it had. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it; the rounding and R1's random numbers both differ from the Mac's. R1 came out ahead of Qwen again, by 11 problems. R1's part took 5,015 s, against 1,975 s on the Mac's GPU.
+
 ### Changed on 13 December 2026
 
 Until 13 December 2026 the demo used four competition-style problems written for it. On the GPU (271 s, 16 November 2026), Qwen solved 3 and R1 all 4, using 2,629 against 10,670 tokens. On the CPU (872 s, 27 November 2026) the result reversed, 4 against 3: R1 was still working on the staircase problem when it reached its token limit. One run on four problems could not rank the two models, so the demo now uses 30 problems from a benchmark the paper reports. The old run's full output is in the repo's history.

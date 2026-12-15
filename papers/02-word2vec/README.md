@@ -54,6 +54,12 @@ On a CPU, use `--quick` (1,000 steps). It reaches nearly the same score in 3 sec
 RESULT before=-0.016 after=0.255 seconds=3 device=cpu
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) gave the same scores as the Mac's GPU:
+
+```text
+RESULT before=-0.016 after=0.253 seconds=28 device=cuda
+```
+
 ### Re-measured on 11 December 2026
 
 The word list used to keep 226 tokens that were a lone `'`, a quote mark rather than a word; the demo now drops them, which is why it counts 226 fewer words. The page showed this result, from 16 November 2026: `RESULT before=-0.016 after=0.258 seconds=12 device=mps`, and `RESULT before=-0.016 after=0.259 seconds=3 device=cpu` with `--quick`.
