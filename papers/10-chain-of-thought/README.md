@@ -75,6 +75,14 @@ Qwen reports 73.2% for this model on the whole GSM8K test set ([Qwen2.5 technica
 
 On the CPU (`--device cpu`, 13 December 2026), answering at once scored the same 11 of 100 with the same 362 tokens. Of the 100 answers, 96 were the same number, and the four that changed were wrong both times. Step by step scored 70 of 100, against 72 on the GPU, with 30,808 tokens. Problems 4, 14, 28 and 64 were right only on the GPU, and 66 and 86 only on the CPU. One reply, to problem 47, reached the 768-token limit, against two on the GPU. The CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied greedy decoding can take the other one, and the rest of the reply follows from that token. Both runs put step by step about 60 problems ahead of answering at once.
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, [colab.ipynb](../../colab.ipynb) scored 12 of 100 answering at once and 73 of 100 step by step:
+
+```text
+RESULT before=12 after=73 seconds=1456 device=cuda direct_tokens=370 step_tokens=30770
+```
+
+Answering at once, 94 of the 100 answers were the same number as on the Mac's GPU, and problem 8 was right only on the T4. Step by step, 91 were the same; problems 65 and 66 were right only on the T4, and 71 only on the Mac. One reply reached the 768-token limit, against two on the Mac. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The step-by-step part took 1,420 s, against 668 s on the Mac's GPU; whether the emulation is why was not tested. The gap between the two ways of answering stayed about 60 problems.
+
 The paper puts worked examples in the prompt; the demo asks in words, which an instruction-trained model (step 09) understands.
 
 ### Changed on 13 December 2026

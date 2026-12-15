@@ -54,6 +54,14 @@ RESULT before=1.85 after=2.13 seconds=12 device=cpu gru_seconds=7 transformer_se
 
 The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, a quick run on 9 December 2026, before the re-measurement below, matched the Mac's losses but took 21 s for the GRU and 23 s for the Transformer. With few cores to work in parallel, the Transformer's steps are no faster; its advantage needs hardware that does many calculations at once, such as a GPU.
 
+An NVIDIA GPU showed no gap either. On a Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) matched the Mac's losses, but the GRU trained in 9 s and the Transformer in 10 s:
+
+```text
+RESULT before=1.61 after=1.72 seconds=21 device=cuda gru_seconds=9 transformer_seconds=10
+```
+
+The GRU here is PyTorch's `nn.GRU`, which on an NVIDIA GPU runs on NVIDIA's cuDNN library; whether that is why it keeps up was not tested. The 2.5-times gap above is what the Mac's GPU showed, not what every GPU shows.
+
 ### Re-measured on 11 December 2026
 
 The two models used to be scored on validation batches drawn at random for each of them, so they were not scored on the same text. Both now use the same batches. Training is unchanged; the validation losses moved in the third decimal, from 1.605 to 1.609 for the GRU and from 1.724 to 1.720 for the Transformer. The page showed, from 16 November 2026: `RESULT before=1.61 after=1.72 seconds=42 device=mps gru_seconds=29 transformer_seconds=12`, and `RESULT before=1.85 after=2.12 seconds=13 device=cpu gru_seconds=8 transformer_seconds=5` with `--quick`.

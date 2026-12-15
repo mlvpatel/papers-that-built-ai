@@ -67,6 +67,12 @@ On a CPU, use `--quick` (600 steps per model). The gap is smaller with less pre-
 RESULT before=63.8 after=72.6 seconds=41 device=cpu
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) picked the real line 61.6% of the time without pre-training and 91.4% with it, against the Mac's 59.8% and 91.4%:
+
+```text
+RESULT before=61.6 after=91.4 seconds=79 device=cuda
+```
+
 ### What was tried first
 
 Two earlier versions followed GPT-1's second stage more closely: fine-tune a classifier on 300 labeled lines. Settings were fixed before the first run, and the bar was a 10-point gap.

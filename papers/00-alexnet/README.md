@@ -76,6 +76,12 @@ On a CPU, use `--quick` (4 epochs per model). Same machine, CPU only:
 RESULT before=52.0 after=73.6 seconds=76 device=cpu
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) reached the same 74.4% for the CNN and 53.8% for model A. The T4 trained the CNN's 100 batches in the same 0.6 s as the Mac's GPU, and Colab's CPU took 15.8 s, 26 times as long. The time counts from the start of the run, and whether it included downloading CIFAR-10 was not recorded:
+
+```text
+RESULT before=53.8 after=74.4 seconds=56 device=cuda cpu_s=15.8 gpu_s=0.6
+```
+
 ## The paper's numbers
 
 Error rates on the ILSVRC-2010 test set, 1,000 classes (Table 1, page 7). Top-5 error counts a photo as wrong when the right class is not among the model's five best guesses (page 2):

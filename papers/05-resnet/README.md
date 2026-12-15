@@ -69,6 +69,12 @@ On a CPU, use `--quick` (250 steps per run). Same machine, CPU only:
 RESULT before=3.36 after=2.10 seconds=117 device=cpu shallow=2.58
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) gave the same three losses as the Mac's GPU:
+
+```text
+RESULT before=3.36 after=1.67 seconds=151 device=cuda shallow=1.88
+```
+
 ### Re-measured on 11 December 2026
 
 The demo used to draw its validation batches from the same random numbers as its training batches, so each model was scored on different text, and each check during training shifted the batches that came after it. Validation now uses its own fixed batches. The page showed, from 16 November 2026: `RESULT before=3.36 after=1.67 seconds=151 device=mps shallow=1.87`, and `RESULT before=3.35 after=2.08 seconds=106 device=cpu shallow=2.58` with `--quick`.

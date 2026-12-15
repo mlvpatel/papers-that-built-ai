@@ -70,6 +70,12 @@ On a CPU, use `--quick` (400 steps each). The same pattern, less trained:
 RESULT before=23.4 after=65.3 seconds=17 device=cpu
 ```
 
+On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) gave 25.3% without attention and 95.8% with it, close to the Mac's 26.0% and 94.2%:
+
+```text
+RESULT before=25.3 after=95.8 seconds=101 device=cuda
+```
+
 The first full run of this demo had no gradient clipping. The attention model's loss fell to 0.199, climbed back to 1.989 by step 2,000, and it finished at 24.2% at length 32, no better than the model without attention. The paper caps the size (norm) of each gradient at 1 (pages 14 and 15), and the demo now does the same; the results above are from that version.
 
 ## The paper's numbers

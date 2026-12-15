@@ -130,7 +130,7 @@ Measured on an Apple M5 Pro (48 GB), 16 November 2026, for steps 02, 04, 05 and 
 | [07 Scaling](papers/07-scaling/) | Loss 2.35 → 1.70 as size grows | 115 s | 2.69 → 2.16 in 55 s |
 | [annotated_gpt.py](papers/annotated_gpt.py) | Held-out loss 4.195 → 1.794 | 54 s | 4.195 → 2.262 in 35 s |
 
-Step 04's Transformer is slightly worse after the same number of steps but trains more than twice as fast; its page explains why that speed was the paper's argument. GPU runs are not bit-for-bit repeatable, so steps 03, 05 and 06 and annotated_gpt.py can land a little differently each time. The `--quick` CPU runs repeated exactly when re-run. They train for fewer steps, so most end short of the full run; step 07's budget is too small to show the valley, as its page explains.
+Step 04's Transformer is slightly worse after the same number of steps but trains more than twice as fast on the Mac's GPU; its page explains why that speed was the paper's argument, and why an NVIDIA T4 showed no gap. GPU runs are not bit-for-bit repeatable, so steps 03, 05 and 06 and annotated_gpt.py can land a little differently each time. The `--quick` CPU runs repeated exactly when re-run. They train for fewer steps, so most end short of the full run; step 07's budget is too small to show the valley, as its page explains.
 
 Re-measured on 11 December 2026: steps 04, 05 and 07 now score every model on the same validation batches, step 02 drops tokens that were a lone quote mark, and step 07 lowers its learning rate tenfold over each run, as Chinchilla did. Each change was fixed before the new run. Until then this table showed, for the full run and then `--quick`: 02, -0.016 → 0.258 and 0.259; 04, training 29 s → 12 s and 1.85 → 2.12; 05, 3.36 → 1.67 and 3.35 → 2.08; 07, 2.21 → 1.66 and 2.54 → 2.02, with the best size at a fixed budget 64 wide, where it is now the smallest, 32 wide. Steps 03, 05 and 06 and annotated_gpt.py were also run with five seeds each; their pages, and the section on annotated_gpt.py below, show the spread.
 
@@ -146,6 +146,30 @@ Re-measured on 11 December 2026: steps 04, 05 and 07 now score every model on th
 The CPU column was measured with `--device cpu` on the same machine, on 27 November 2026 for step 08 and on 13 December 2026 for steps 09 to 11. Greedy decoding picks the most likely next token every time, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change. In step 08 that raised the "before" count by one. Step 09 scored the same, and step 10 solved two fewer problems step by step. In step 11, R1 samples its answers and draws different random numbers on the CPU: it reached its 4,096-token limit before an answer on four problems it solved on the GPU, solved one the GPU run had not, and finished with 9 to Qwen's 6. Each step page compares the two runs.
 
 Changed on 13 December 2026: step 09 now compares one model before and after instruction training, with ten instructions that code checks exactly, and steps 10 and 11 use slices of the benchmarks their papers report, fixed before the first run. A step-by-step reply cut off before its answer now counts as no answer. Until then this table showed, on the GPU and then the CPU: 09, Pythia against Qwen Instruct on three instructions, 0/3 → 3/3 and 1/3 → 3/3; 10, twelve hand-written problems, 2/12 → 11/12 both times; 11, four problems, 3/4 → 4/4 and 4/4 → 3/4. Each page says why it changed.
+
+### On an NVIDIA T4
+
+Run on 15 December 2026 in Google Colab, on an NVIDIA Tesla T4 (16 GB), with [colab.ipynb](colab.ipynb) and the pinned versions (PyTorch 2.15.0 built for CUDA 13.2, Transformers 5.23.0). Every demo ran at full length on the GPU, except step 01, which runs on the CPU. Each page shows the RESULT line and what changed.
+
+| Step | Tesla T4 | Apple M5 Pro GPU, from the tables above |
+|---|---|---|
+| [00 AlexNet](papers/00-alexnet/) | 53.8% → 74.4% in 56 s | 52.2% → 74.4% in 40 s |
+| [01 Backprop](papers/01-backprop/) | 50% → 100% in 4 s (CPU) | 50% → 100% in 1 s (CPU) |
+| [02 Word2Vec](papers/02-word2vec/) | -0.016 → 0.253 in 28 s | -0.016 → 0.253 in 12 s |
+| [03 Attention](papers/03-attention/) | 25.3% → 95.8% in 101 s | 26.0% → 94.2% in 63 s |
+| [04 Transformer](papers/04-transformer/) | 1.61 → 1.72, training 9 s → 10 s | 1.61 → 1.72, training 28 s → 11 s |
+| [05 ResNet](papers/05-resnet/) | 3.36 → 1.67 in 151 s | 3.36 → 1.67 in 152 s |
+| [06 Pre-training](papers/06-pretraining/) | 61.6% → 91.4% in 79 s | 59.8% → 91.4% in 84 s |
+| [07 Scaling](papers/07-scaling/) | 2.35 → 1.70 in 116 s | 2.35 → 1.70 in 115 s |
+| [annotated_gpt.py](papers/annotated_gpt.py) | 4.195 → 1.799 in 61 s | 4.195 → 1.794 in 54 s |
+| [08 GPT-3](papers/08-gpt3/) | 4/16 → 16/16 in 53 s | 3/16 → 16/16 in 12 s |
+| [09 InstructGPT](papers/09-instructgpt/) | 4/10 → 8/10 in 91 s | 5/10 → 8/10 in 21 s |
+| [10 Chain of Thought](papers/10-chain-of-thought/) | 12/100 → 73/100 in 1,456 s | 11/100 → 72/100 in 684 s |
+| [11 DeepSeek-R1](papers/11-deepseek-r1/) | 4/30 → 15/30 in 6,120 s | 6/30 → 12/30 in 2,461 s |
+
+Every demo showed its idea on the T4. Steps 02, 05 and 07, and step 04's losses, matched the Mac to the printed digits; the rest moved a little, as runs on different hardware do. Step 04's speed did not carry over: the GRU trained as fast as the Transformer, so the speed that was the paper's argument did not show on this GPU. Its page has the details.
+
+PyTorch reported that the T4 has no bfloat16 arithmetic in its hardware, so the Act 2 models, which load in bfloat16, ran on PyTorch's emulation of it. They scored within three items of the Mac, and as on the CPU, the changes come from rounding where two tokens are nearly tied, and in step 11 from R1's random numbers. Act 2 was slower: the step-by-step part of step 10 took 1,420 s against 668 s, and R1's part of step 11 took 5,015 s against 1,975 s. Whether the emulation causes that was not tested. Each time counts from the start of the run, so for steps 00, 08 and 09 it can include a download that the Mac's times leave out.
 
 ## Run it
 
@@ -173,9 +197,9 @@ Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls
 
 Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
-The results were measured on macOS, on an Apple M5 Pro, and CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on an NVIDIA GPU or on Windows yet; if one fails there, please open an issue.
+The results were measured on macOS, on an Apple M5 Pro, and once more on an NVIDIA T4 in Google Colab ([results](#on-an-nvidia-t4)). CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on Windows yet; if one fails there, please open an issue.
 
-To run them on an NVIDIA GPU for free, open [colab.ipynb](colab.ipynb) in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mlvpatel/papers-that-built-ai/blob/main/colab.ipynb). It runs every demo at full length on a T4, with the same pinned versions, and downloads all the output as one zip file.
+To run them on an NVIDIA GPU for free, open [colab.ipynb](colab.ipynb) in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mlvpatel/papers-that-built-ai/blob/main/colab.ipynb). It runs every demo at full length on a T4, with the same pinned versions, and downloads all the output as one zip file. On 15 December 2026 the demos took 2 h 19 min there, 1 h 42 min of it for step 11.
 
 To run the tests and the linter as CI does, install the tools CI uses and run them from the repo root. The tests run every demo in its shortest mode, which took about 30 seconds on the Apple M5 Pro the results were measured on. The Act 2 tests download only the models' tokenizer and config files, not the weights.
 
@@ -463,7 +487,7 @@ class Block(nn.Module):
         return x + self.ff2(F.gelu(self.ff1(self.ln2(x))))  # [05] [GPT-2 #22] [06 GELU]
 ```
 
-It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794.
+It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`.
 
 ## How the repo is built
 
