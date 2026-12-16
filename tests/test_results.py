@@ -7,8 +7,8 @@ Each check is a margin, not an exact number: a quick run repeats exactly on one
 machine, but another CPU rounds a little differently. Every margin is about half
 the gap the quick run showed on the Apple M5 Pro, so rounding passes and a demo
 that stops showing its idea fails. Step 00 is left out because its first run
-downloads CIFAR-10, which can take half an hour. Step 04 is checked only on a
-GPU, because the Transformer's speed comes from parallel hardware.
+downloads CIFAR-10, which can take half an hour. Step 04 is checked only on
+Apple's GPU: of the hardware tried, only there is its speed gap clear.
 """
 
 import pytest
@@ -48,14 +48,14 @@ def test_quick_run_still_shows_the_idea(where, larger, smaller, margin, capsys):
 
 
 @pytest.mark.results
-def test_transformer_trains_faster_than_the_gru_on_a_gpu(capsys):
-    # On GitHub's 4-core Linux CPU the Transformer took 23 s and the GRU 21 s;
-    # on the M5 Pro's GPU a quick run took 2 s against 6 s.
-    gpus = [device for device, found in GPUS if found]
-    if not gpus:
-        pytest.skip("the Transformer's speed comes from parallel hardware, a GPU")
+def test_transformer_trains_faster_than_the_gru_on_apple_gpu(capsys):
+    # Quick runs, Transformer against GRU: 2 s against 6 s on the M5 Pro's GPU,
+    # 5 s against 7 s on its CPU, 23 s against 21 s on GitHub's 4-core Linux CPU.
+    # A full run on an NVIDIA T4 took 10 s against 9 s.
+    if not dict(GPUS)["mps"]:
+        pytest.skip("the speed gap is clear only on Apple's GPU")
 
-    line, fields = quick_run("04-transformer", gpus[0], capsys)
+    line, fields = quick_run("04-transformer", "mps", capsys)
 
     assert float(fields["gru_seconds"]) - float(fields["transformer_seconds"]) >= 2, (
         line
