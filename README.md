@@ -215,7 +215,7 @@ python -m pytest -q
 ruff check . && ruff format --check .
 ```
 
-A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: its Transformer is faster only on parallel hardware, so that check runs only where there is a GPU. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s. The checks took 6 minutes on the same Mac, and CI runs them on Linux on every pull request.
+A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: of the hardware tried, only Apple's GPU makes its Transformer clearly faster, so that check runs only there. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s, and a full run on an NVIDIA T4 took 10 s against the GRU's 9 s. The checks took 6 minutes on the same Mac, and CI runs them on Linux on every pull request.
 
 ```bash
 python -m pytest -q -m results
