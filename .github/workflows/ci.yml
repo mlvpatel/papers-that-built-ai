@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2 # the training step compares with the commit before
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -56,4 +57,13 @@ jobs:
         run: python -m pytest -q --cov=papers --cov-report=term-missing --cov-fail-under=80
       - name: Train every Act 1 demo with --quick and check it still shows its idea
         if: runner.os == 'Linux' # 15 to 42 minutes; the other systems run the smoke tests only
-        run: python -m pytest -q -m results --durations=0 # shows which demo is slow
+        run: |
+          # HEAD^ is the base of a pull request, or the commit before on main. If git
+          # can't tell what changed, the demos are trained.
+          if git diff --quiet HEAD^ HEAD -- 'papers/*.py' data pytest.ini tests/test_results.py \
+            tests/demo_loader.py requirements.txt constraints.txt cpu.txt ci-tools.txt \
+            requirements-ci.txt .github/workflows/ci.yml; then
+            echo "Nothing here can change a result, so there is nothing to train."
+          else
+            python -m pytest -q -m results --durations=0 # shows which demo is slow
+          fi

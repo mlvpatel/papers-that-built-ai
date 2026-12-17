@@ -11,7 +11,8 @@ test file before the first run. Greedy decoding, so every run gives the same
 text on the same machine.
 
 Run it from the repo root:
-    python papers/10-chain-of-thought/demo.py
+    python papers/10-chain-of-thought/demo.py            # all 100 problems
+    python papers/10-chain-of-thought/demo.py --quick    # the first 10
 
 The first run downloads the model (about 3.1 GB) into the Hugging Face cache.
 """
@@ -30,6 +31,7 @@ REVISION = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"  # pinned, so results repe
 DIRECT = "\nAnswer with only the final number, no explanation."
 STEPS = "\nPlease reason step by step, and put your final answer within \\boxed{}."
 DIRECT_TOKENS, STEP_TOKENS = 16, 768
+QUICK = 10  # problems with --quick, fixed before its first run
 DATA = Path(__file__).resolve().parents[2] / "data" / "gsm8k-test-1-100.jsonl"
 
 GPUS = [("mps", torch.backends.mps.is_available()), ("cuda", torch.cuda.is_available())]
@@ -95,11 +97,11 @@ def ask(tok, model, question, max_new):
     return tok.decode(new, skip_special_tokens=True), len(new)
 
 
-def run(tok, model, suffix, max_new, first, label):
+def run(tok, model, problems, suffix, max_new, first, label):
     right, tokens, t0 = 0, 0, time.time()
-    for i, (question, want) in enumerate(PROBLEMS, 1):
+    for i, (question, want) in enumerate(problems, 1):
         print(
-            f"  {label}  problem {i} of {len(PROBLEMS)}...", file=sys.stderr, flush=True
+            f"  {label}  problem {i} of {len(problems)}...", file=sys.stderr, flush=True
         )
         reply, n = ask(tok, model, question + suffix, max_new)
         # Direct replies are cut at 16 tokens on purpose, so only step-by-step
@@ -111,7 +113,7 @@ def run(tok, model, suffix, max_new, first, label):
         cut = ", cut off" if n >= max_new else ""
         print(f"  {label}  {i:3d}  want {want:g}  got {got}  {mark}  ({n} tokens{cut})")
     print(
-        f"{label}: {right}/{len(PROBLEMS)} right, {tokens:,} tokens, "
+        f"{label}: {right}/{len(problems)} right, {tokens:,} tokens, "
         f"{time.time() - t0:.0f} s",
         flush=True,
     )
@@ -127,14 +129,20 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--quick", action="store_true", help="only the first 10 problems")
     args = p.parse_args(argv)
+    problems = PROBLEMS[:QUICK] if args.quick else PROBLEMS
     t0 = time.time()
     tok, model = load(MODEL, REVISION, args.device)
-    print(f"{MODEL} on {args.device}; {len(PROBLEMS)} GSM8K test problems")
+    print(f"{MODEL} on {args.device}; {len(problems)} GSM8K test problems")
 
-    before, direct_tokens, _ = run(tok, model, DIRECT, DIRECT_TOKENS, True, "direct")
-    after, step_tokens, last = run(tok, model, STEPS, STEP_TOKENS, False, "steps ")
-    print(f"--- step-by-step reply to problem {len(PROBLEMS)} ---\n{last.strip()}\n---")
+    before, direct_tokens, _ = run(
+        tok, model, problems, DIRECT, DIRECT_TOKENS, True, "direct"
+    )
+    after, step_tokens, last = run(
+        tok, model, problems, STEPS, STEP_TOKENS, False, "steps "
+    )
+    print(f"--- step-by-step reply to problem {len(problems)} ---\n{last.strip()}\n---")
     print(
         f"RESULT before={before} after={after} seconds={time.time() - t0:.0f} "
         f"device={args.device} direct_tokens={direct_tokens} step_tokens={step_tokens}"

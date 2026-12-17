@@ -57,3 +57,18 @@ def test_act2_demo_runs_end_to_end(demo, limits, monkeypatch, capsys):
 
     last_line = capsys.readouterr().out.strip().splitlines()[-1]
     assert RESULT.match(last_line), last_line
+
+
+@pytest.mark.parametrize("demo, limits", CASES[2:], ids=["10", "11"])
+def test_quick_asks_the_first_ten_problems_twice(demo, limits, monkeypatch, capsys):
+    monkeypatch.setattr(demo, "load", tiny)
+    for name, value in limits.items():
+        monkeypatch.setattr(demo, name, value)
+
+    demo.main(["--quick", "--device", "cpu"])
+
+    out = capsys.readouterr().out
+    asked = re.findall(r"^  \S+ +(\d+)  want (\S+)", out, re.MULTILINE)
+    first_ten = [(str(i), f"{key:g}") for i, (_, key) in enumerate(demo.PROBLEMS, 1)]
+    assert asked == first_ten[:10] * 2
+    assert RESULT.match(out.strip().splitlines()[-1])
