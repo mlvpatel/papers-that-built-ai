@@ -24,7 +24,7 @@ The demos download public data and models: CIFAR-10 through torchvision and four
   where `ci-tools.txt` (repo root) pins pytest, pytest-cov, ruff and their test dependencies, and `cpu.txt` pins the `+cpu` builds of torch and torchvision on Linux and Windows. macOS has no `+cpu` build and installs the standard one.
 - `main` accepts changes only through pull requests whose CI and CodeQL checks pass. Force pushes and branch deletion are blocked.
 - CodeQL scans the Python code and the workflows on every pull request, every push to `main` and once a week.
-- Each release, built by the `release` workflow from a tag on `main`, attaches the source archive and its build provenance, signed through Sigstore. Check an archive with:
+- Each release, built by the `release` workflow from a tag on `main`, attaches the source archive and its build provenance, signed through Sigstore. The workflow refuses a tag whose commit is not on `main`, and a ruleset stops release tags from being moved or deleted. Check an archive with:
 
   ```bash
   gh attestation verify papers-that-built-ai-v1.0.0.tar.gz --repo mlvpatel/papers-that-built-ai
