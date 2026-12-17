@@ -16,7 +16,7 @@ jobs:
     # branch protection requires a check named "test", so the Linux run keeps that name
     name: ${{ matrix.os == 'ubuntu-latest' && 'test' || format('test ({0})', matrix.os) }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45 # Linux takes 17 to 26 minutes; a slow runner ran past 30
+    timeout-minutes: 75 # Linux has taken 16 to 44 minutes for the same work
     strategy:
       fail-fast: false
       matrix:
@@ -55,5 +55,5 @@ jobs:
           ONEDNN_MAX_CPU_ISA: AVX10_1_512
         run: python -m pytest -q --cov=papers --cov-report=term-missing --cov-fail-under=80
       - name: Train every Act 1 demo with --quick and check it still shows its idea
-        if: runner.os == 'Linux' # 15 to 23 minutes; the other systems run the smoke tests only
-        run: python -m pytest -q -m results
+        if: runner.os == 'Linux' # 15 to 42 minutes; the other systems run the smoke tests only
+        run: python -m pytest -q -m results --durations=0 # shows which demo is slow

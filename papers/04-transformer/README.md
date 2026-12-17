@@ -52,7 +52,7 @@ On a CPU, use `--quick` (300 steps each). The same pattern, with a smaller speed
 RESULT before=1.85 after=2.13 seconds=12 device=cpu gru_seconds=7 transformer_seconds=5
 ```
 
-The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, a quick run on 9 December 2026, before the re-measurement below, matched the Mac's losses but took 21 s for the GRU and 23 s for the Transformer. With few cores to work in parallel, the Transformer's steps are no faster; its advantage needs hardware that does many calculations at once, such as a GPU.
+The speed gap depends on the hardware. On GitHub's 4-core Linux CPU, a quick run on 9 December 2026, before the re-measurement below, matched the Mac's losses but took 21 s for the GRU and 23 s for the Transformer.
 
 An NVIDIA GPU showed no gap either. On a Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.ipynb](../../colab.ipynb) matched the Mac's losses, but the GRU trained in 9 s and the Transformer in 10 s:
 
