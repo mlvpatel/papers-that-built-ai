@@ -13,7 +13,8 @@ are in data/math500-level5-first30.jsonl, picked and committed before the
 first run.
 
 Run it from the repo root:
-    python papers/11-deepseek-r1/demo.py
+    python papers/11-deepseek-r1/demo.py            # all 30 problems
+    python papers/11-deepseek-r1/demo.py --quick    # the first 10
 
 The first run downloads both models (about 6.7 GB) into the Hugging Face cache.
 """
@@ -34,6 +35,7 @@ R1 = (
 )
 STEPS = "\nPlease reason step by step, and put your final answer within \\boxed{}."
 INSTRUCT_TOKENS, R1_TOKENS = 1024, 4096
+QUICK = 10  # problems with --quick, fixed before its first run
 DATA = Path(__file__).resolve().parents[2] / "data" / "math500-level5-first30.jsonl"
 
 GPUS = [("mps", torch.backends.mps.is_available()), ("cuda", torch.cuda.is_available())]
@@ -98,13 +100,13 @@ def solve(tok, model, question, max_new, sample):
     return tok.decode(new, skip_special_tokens=True), len(new)
 
 
-def run(label, name, revision, device, max_new, sample):
+def run(label, name, revision, problems, device, max_new, sample):
     tok, model = load(name, revision, device)
     torch.manual_seed(0)
     right, tokens, replies, t0 = 0, 0, [], time.time()
-    for i, (question, want) in enumerate(PROBLEMS, 1):
+    for i, (question, want) in enumerate(problems, 1):
         print(
-            f"  {label}  problem {i} of {len(PROBLEMS)}...", file=sys.stderr, flush=True
+            f"  {label}  problem {i} of {len(problems)}...", file=sys.stderr, flush=True
         )
         reply, n = solve(tok, model, question, max_new, sample)
         got = number(reply, cut=n >= max_new)
@@ -115,7 +117,7 @@ def run(label, name, revision, device, max_new, sample):
         mark = "right" if ok else "wrong"
         print(f"  {label}  {i:2d}  want {want}  got {got}  {mark}  ({n:,} tokens{cut})")
     print(
-        f"{label.strip()}: {right}/{len(PROBLEMS)} right, {tokens:,} tokens, "
+        f"{label.strip()}: {right}/{len(problems)} right, {tokens:,} tokens, "
         f"{time.time() - t0:.0f} s",
         flush=True,
     )
@@ -134,13 +136,17 @@ def main(argv=None):
         choices=devices,
         help="where to run (default: a GPU if found, else cpu)",
     )
+    p.add_argument("--quick", action="store_true", help="only the first 10 problems")
     args = p.parse_args(argv)
+    problems = PROBLEMS[:QUICK] if args.quick else PROBLEMS
     t0 = time.time()
-    print(f"{len(PROBLEMS)} MATH-500 level 5 problems on {args.device}")
+    print(f"{len(problems)} MATH-500 level 5 problems on {args.device}")
     before, inst_tokens, _ = run(
-        "instruct", *INSTRUCT, args.device, INSTRUCT_TOKENS, sample=False
+        "instruct", *INSTRUCT, problems, args.device, INSTRUCT_TOKENS, sample=False
     )
-    after, r1_tokens, replies = run("r1      ", *R1, args.device, R1_TOKENS, True)
+    after, r1_tokens, replies = run(
+        "r1      ", *R1, problems, args.device, R1_TOKENS, sample=True
+    )
 
     for i, reply in enumerate(replies, 1):
         shown = excerpt(reply)

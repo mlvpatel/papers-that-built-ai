@@ -18,7 +18,7 @@ The model taught itself to think longer. Its average answer grew steadily throug
 python papers/11-deepseek-r1/demo.py
 ```
 
-Run time on an Apple M5 Pro: 2,461 s (41 minutes) for a full run on the GPU, 7,328 s (122 minutes) on the CPU (`--device cpu`).
+Run time on an Apple M5 Pro: 2,461 s (41 minutes) for a full run on the GPU, 7,328 s (122 minutes) on the CPU (`--device cpu`). With `--quick`, 728 s (12 minutes) and 2,438 s (41 minutes).
 
 The first run downloads two models of the same size (about 6.7 GB together, each pinned to one revision): Qwen2.5-1.5B-Instruct, told to work step by step as in step 10, and DeepSeek-R1-Distill-Qwen-1.5B, a small model fine-tuned on DeepSeek-R1's reasoning. Both get the same prompt and the same 30 problems: the first 30 problems of MATH-500 at level 5, the hardest, whose answer is a whole number. MATH-500 is one of the benchmarks the paper reports. The problems and their answer keys are copied unchanged into [data/math500-level5-first30.jsonl](../../data/math500-level5-first30.jsonl), and were fixed before the first run. Qwen uses greedy decoding and up to 1,024 tokens; R1 samples with temperature 0.6, the value DeepSeek's model card recommends, and top-p 0.95, as in DeepSeek's evaluations, with a fixed seed and up to 4,096 tokens. A reply that reaches its limit before any boxed answer counts as no answer.
 
@@ -119,6 +119,15 @@ The excerpt shows the habit the paper describes: R1 lists five ways to place the
 The paper's 83.9% for this model on MATH-500 (below) comes from a different test. It covers all 500 problems at every level, lets the model write up to 32,768 tokens, and averages 16 samples per problem (page 40). Here R1 gets one sample per problem and an eighth of the tokens, on the hardest level only. MATH-500 comes from OpenAI's [Let's Verify Step by Step](https://arxiv.org/abs/2305.20050) (2023), and the authors say benchmarks released before 2024 may be contaminated, since their filter for test text cannot catch reworded copies (page 40). R1-Distill-Qwen-1.5B was fine-tuned from Qwen2.5-Math-1.5B (Table 6, page 35), not from the Qwen Instruct model it is compared with here.
 
 On the CPU (`--device cpu`, 13 December 2026), R1 solved 9 of the 30 problems and Qwen 6, using 110,646 and 21,279 tokens. Qwen picks its tokens greedily, so it changes only where the CPU's slightly different rounding tips a near tie: it solved problem 3 instead of problem 6, and reached its 1,024-token limit 7 times again, 4 of them on the same problems as on the GPU. R1 samples its tokens, and on the CPU both its random numbers and its rounding differ from the GPU's, even with the same seed. It reached 4,096 tokens on 21 problems. Four of those it had solved on the GPU: problems 2 and 22, which the GPU run finished, and problems 27 and 28, where the GPU run had written its boxed answer before the limit and the CPU run had not. Problem 9 went the other way. R1 came out ahead of Qwen on both devices, by 6 problems on the GPU and 3 on the CPU. With one sample per problem and most replies cut off, a gap of a few problems moves with the device.
+
+For a shorter run, `--quick` asks only the first 10 problems, a number chosen before its first run. On 17 December 2026 it gave the same answers to them as the full runs, on the GPU and on the CPU:
+
+```text
+RESULT before=3 after=5 seconds=728 device=mps instruct_tokens=6205 r1_tokens=31558
+RESULT before=3 after=5 seconds=2438 device=cpu instruct_tokens=5665 r1_tokens=34196
+```
+
+Ten problems are enough to watch R1 check itself, but too few to rank the two models; for that, use the full run.
 
 On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, [colab.ipynb](../../colab.ipynb) gave R1 15 of the 30 problems and Qwen 4, using 104,310 and 21,927 tokens:
 

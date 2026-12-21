@@ -25,7 +25,7 @@ Writing the steps breaks a problem into parts and leaves a trace you can read wh
 python papers/10-chain-of-thought/demo.py
 ```
 
-Run time on an Apple M5 Pro: 684 s (11 minutes) for a full run on the GPU, 1,801 s (30 minutes) on the CPU (`--device cpu`).
+Run time on an Apple M5 Pro: 684 s (11 minutes) for a full run on the GPU, 1,801 s (30 minutes) on the CPU (`--device cpu`). With `--quick`, 60 s and 188 s.
 
 The first run downloads Qwen2.5-1.5B-Instruct (about 3.1 GB, pinned to one revision so results repeat). The same model answers the first 100 test problems of GSM8K, the benchmark in the paper's Figure 2, twice: first told to give only the final number, then told to reason step by step and put the answer in `\boxed{}`. The problems and their answer keys are copied unchanged into [data/gsm8k-test-1-100.jsonl](../../data/gsm8k-test-1-100.jsonl), and were fixed before the first run. Decoding is greedy, so a rerun on the same machine prints the same text. A step-by-step reply that reaches the 768-token limit before any boxed answer counts as no answer, since its last number comes from the middle of its working.
 
@@ -74,6 +74,15 @@ The reply the demo prints, to the last problem, is a wrong one, and it shows wha
 Qwen reports 73.2% for this model on the whole GSM8K test set ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), Table 10, page 13), which has 1,319 problems; that is close to the 72 of 100 here. GSM8K was published in 2021, so its test problems may have been in the text these models trained on. Qwen removed training text that closely matched test questions (page 7), but a filter like that cannot catch a reworded copy, as the DeepSeek-R1 authors say of their own (DeepSeek-R1, page 40).
 
 On the CPU (`--device cpu`, 13 December 2026), answering at once scored the same 11 of 100 with the same 362 tokens. Of the 100 answers, 96 were the same number, and the four that changed were wrong both times. Step by step scored 70 of 100, against 72 on the GPU, with 30,808 tokens. Problems 4, 14, 28 and 64 were right only on the GPU, and 66 and 86 only on the CPU. One reply, to problem 47, reached the 768-token limit, against two on the GPU. The CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied greedy decoding can take the other one, and the rest of the reply follows from that token. Both runs put step by step about 60 problems ahead of answering at once.
+
+For a shorter run, `--quick` asks only the first 10 problems, a number chosen before its first run. On 17 December 2026 it gave the same answers to them as the full runs, on the GPU and on the CPU:
+
+```text
+RESULT before=2 after=6 seconds=60 device=mps direct_tokens=40 step_tokens=3071
+RESULT before=2 after=5 seconds=188 device=cpu direct_tokens=40 step_tokens=3180
+```
+
+Ten problems are enough to watch the steps at work, but too few to measure the gap; for that, use the full run.
 
 On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, [colab.ipynb](../../colab.ipynb) scored 12 of 100 answering at once and 73 of 100 step by step:
 

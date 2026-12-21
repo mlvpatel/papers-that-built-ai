@@ -145,6 +145,8 @@ Re-measured on 11 December 2026: steps 04, 05 and 07 now score every model on th
 
 The CPU column was measured with `--device cpu` on the same machine, on 27 November 2026 for step 08 and on 13 December 2026 for steps 09 to 11. Greedy decoding picks the most likely next token every time, and the CPU rounds its arithmetic slightly differently from the GPU, so where two tokens are nearly tied the reply can change. In step 08 that raised the "before" count by one. Step 09 scored the same, and step 10 solved two fewer problems step by step. In step 11, R1 samples its answers and draws different random numbers on the CPU: it reached its 4,096-token limit before an answer on four problems it solved on the GPU, solved one the GPU run had not, and finished with 9 to Qwen's 6. Each step page compares the two runs.
 
+With `--quick`, steps 10 and 11 ask only their first 10 problems. On 17 December 2026 step 10 went from 2/10 to 6/10 in 60 s on the GPU and from 2/10 to 5/10 in 188 s on the CPU, and step 11 from 3/10 to 5/10 on both, in 728 s and 2,438 s.
+
 Changed on 13 December 2026: step 09 now compares one model before and after instruction training, with ten instructions that code checks exactly, and steps 10 and 11 use slices of the benchmarks their papers report, fixed before the first run. A step-by-step reply cut off before its answer now counts as no answer. Until then this table showed, on the GPU and then the CPU: 09, Pythia against Qwen Instruct on three instructions, 0/3 → 3/3 and 1/3 → 3/3; 10, twelve hand-written problems, 2/12 → 11/12 both times; 11, four problems, 3/4 → 4/4 and 4/4 → 3/4. Each page says why it changed.
 
 ### On an NVIDIA T4
@@ -193,7 +195,7 @@ pip install -r requirements.txt -c constraints.txt
 python papers/05-resnet/demo.py
 ```
 
-Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls back to the CPU, except step 01, whose four XOR points always run on the CPU. Pass `--device cpu`, `mps` or `cuda` to choose. On a CPU, add `--quick` to an Act 1 demo for a shorter run; Act 2 has no quick mode, and its CPU times are in the [results](#act-2-small-open-models). Steps 01 to 07 work offline: steps 01 and 03 make their own data, and the others read Tiny Shakespeare, which is in the repo. Step 00 downloads CIFAR-10 on its first run.
+Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls back to the CPU, except step 01, whose four XOR points always run on the CPU. Pass `--device cpu`, `mps` or `cuda` to choose. On a CPU, add `--quick` to an Act 1 demo for a shorter run. Steps 10 and 11 take `--quick` too, on any device, and then ask only their first 10 problems. The CPU times for Act 2 are in the [results](#act-2-small-open-models). Steps 01 to 07 work offline: steps 01 and 03 make their own data, and the others read Tiny Shakespeare, which is in the repo. Step 00 downloads CIFAR-10 on its first run.
 
 Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
@@ -215,7 +217,7 @@ python -m pytest -q
 ruff check . && ruff format --check .
 ```
 
-A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: of the hardware tried, only Apple's GPU makes its Transformer clearly faster, so that check runs only there. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s, and a full run on an NVIDIA T4 took 10 s against the GRU's 9 s. The checks took 6 minutes on the same Mac, and CI runs them on Linux on every pull request.
+A second set of checks trains every Act 1 demo except step 00 with `--quick` and fails if one no longer shows its idea, that is, if "after" stops beating "before" by about half the gap in the results above. They run on the CPU, apart from step 04's: of the hardware tried, only Apple's GPU makes its Transformer clearly faster, so that check runs only there. On GitHub's 4-core Linux CPU the Transformer trained in 23 s and the GRU in 21 s, and a full run on an NVIDIA T4 took 10 s against the GRU's 9 s. The checks took 6 minutes on the same Mac, and CI runs them on Linux when a change touches a demo, the data, these checks, the pinned versions or the CI workflow.
 
 ```bash
 python -m pytest -q -m results
