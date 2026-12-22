@@ -24,6 +24,8 @@ else:  # the whole input squeezed into the encoder's last state
 python papers/03-attention/demo.py
 ```
 
+Before you run it, guess how many characters each model gets right at 32 letters. Both reverse 8-letter strings almost perfectly.
+
 Run time on an Apple M5 Pro: 63 s for a full run on the GPU, 17 s with `--quick` on the CPU.
 
 Two recurrent encoder-decoders, the same network from the same seed, learn to reverse random strings of 4 to 32 letters. Then each reverses 500 new strings at lengths 8, 16 and 32. The score is the share of output characters that are correct.
@@ -78,6 +80,10 @@ RESULT before=25.3 after=95.8 seconds=101 device=cuda
 
 The first full run of this demo had no gradient clipping. The attention model's loss fell to 0.199, climbed back to 1.989 by step 2,000, and it finished at 24.2% at length 32, no better than the model without attention. The paper caps the size (norm) of each gradient at 1 (pages 14 and 15), and the demo now does the same; the results above are from that version.
 
+### Check your run
+
+Runs so far, at length 32 on a GPU: five seeds on the M5 Pro gave 24.9% to 25.7% without attention and 94.8% to 97.6% with it, and an NVIDIA T4 gave 25.3% and 95.8%. With `--quick` on the Mac's CPU: 23.4% and 65.3%. The repo's tests count a `--quick` run as working if attention is ahead by at least 20 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ## The paper's numbers
 
 English-to-French translation quality (BLEU, higher is better), with models trained on sentences of up to 30 or 50 words (Table 1, page 7):
@@ -91,6 +97,21 @@ English-to-French translation quality (BLEU, higher is better), with models trai
 | Moses, a phrase-based system | 33.30 | 35.63 |
 
 By sentence length, the encoder-decoder's quality "dramatically drops as the length of the sentences increases", while the attention model trained on 50-word sentences "shows no performance deterioration even with sentences of length 50 or more" (Figure 2, page 5; quoted text on page 6).
+
+## Questions
+
+1. What does the decoder see at each step without attention?
+2. Why does the model without attention still reverse 8-letter strings almost perfectly?
+3. What went wrong in the demo's first full run, and what fixed it?
+
+<details>
+<summary>Answers</summary>
+
+1. Only the encoder's last state: the whole input squeezed into one vector.
+2. A short string fits in that one vector. The longer the string, the more has to fit into it.
+3. It had no gradient clipping. The attention model's loss fell to 0.199, climbed back to 1.989, and it finished at 24.2% at length 32. Capping the size of each gradient at 1, as the paper does (pages 14 and 15), fixed it.
+
+</details>
 
 ## What broke next
 
