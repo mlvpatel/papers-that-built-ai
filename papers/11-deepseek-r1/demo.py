@@ -78,6 +78,7 @@ def load(name, revision, device):
             revision=revision,
             dtype=torch.bfloat16,
             use_safetensors=True,  # never unpickle downloaded weights
+            use_kernels=False,  # never run compiled code downloaded from the Hub
         )
     except OSError as err:  # no network, the Hub is down, or the disk is full
         raise SystemExit(f"Could not load {name}: {err}") from err

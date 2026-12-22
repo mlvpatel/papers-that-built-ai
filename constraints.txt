@@ -1,5 +1,7 @@
 # Every package requirements.txt pulls in, at the versions the demos were measured with.
 # The one exception is filelock, raised from 4.2.10 to 4.3.0 since then for a security fix.
+# kernels and tomlkit came in with transformers 5.25.0, a security update, on 22 December 2026;
+# the demos load models with kernels switched off.
 # Install with: pip install -r requirements.txt -c constraints.txt
 annotated-doc==0.0.6
 annotated-types==0.8.0
@@ -17,6 +19,7 @@ httpx2==2.16.0
 huggingface-hub==2.4.0
 idna==3.20
 jinja2==3.1.6
+kernels==0.19.3
 kiwisolver==1.5.1
 markdown-it-py==4.3.0
 markupsafe==3.0.4
@@ -26,8 +29,8 @@ networkx==3.7
 numpy==2.5.4
 packaging==26.3
 pillow==13.0.0
-pydantic==2.14.3
 pydantic-core==2.50.4
+pydantic==2.14.3
 pygments==2.21.0
 pyparsing==3.3.3
 python-dateutil==4.0.0
@@ -39,6 +42,7 @@ setuptools==84.2.1
 shellingham==1.5.4
 sympy==1.14.0
 tokenizers==0.23.3
+tomlkit==0.15.3
 tqdm==4.70.1
 truststore==0.10.5
 typer==0.29.1
