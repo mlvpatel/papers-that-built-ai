@@ -23,6 +23,8 @@ neg_loss = F.logsigmoid(-(vout[neg] @ u.unsqueeze(2)).squeeze(2)).sum(1)
 python papers/02-word2vec/demo.py
 ```
 
+Before you run it, guess the score of the untrained vectors, where 0 means related pairs sit no closer than random ones.
+
 Run time on an Apple M5 Pro: 12 s for a full run on the GPU, 3 s with `--quick` on the CPU.
 
 The demo trains 64-dimensional vectors on the dialogue of Tiny Shakespeare. The score is the average similarity of 16 related pairs (king/queen, day/night, father/son and others, fixed before the first run) minus the average similarity of 1,000 random pairs. Zero means the related pairs are no closer than chance.
@@ -60,6 +62,10 @@ On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.
 RESULT before=-0.016 after=0.253 seconds=28 device=cuda
 ```
 
+### Check your run
+
+Runs so far: -0.016 → 0.253 on the M5 Pro's GPU and on an NVIDIA T4, and -0.016 → 0.255 with `--quick` on the Mac's CPU. The nearest words can differ from the ones above even when the score is nearly the same. The repo's tests count a `--quick` run as working if the score rises by at least 0.13. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### Re-measured on 11 December 2026
 
 The word list used to keep 226 tokens that were a lone `'`, a quote mark rather than a word; the demo now drops them, which is why it counts 226 fewer words. The page showed this result, from 16 November 2026: `RESULT before=-0.016 after=0.258 seconds=12 device=mps`, and `RESULT before=-0.016 after=0.259 seconds=3 device=cpu` with `--quick`.
@@ -76,6 +82,21 @@ Accuracy with 640-dimensional vectors, all models trained on the same data (Tabl
 | Feedforward language model | 23% | 53% |
 | CBOW (this paper) | 24% | 64% |
 | Skip-gram (this paper) | 55% | 59% |
+
+## Questions
+
+1. What exactly does the score measure?
+2. After training, why is *king* closest to Henry, Warwick and Richard rather than to *queen*?
+3. How does negative sampling avoid scoring every word in the vocabulary?
+
+<details>
+<summary>Answers</summary>
+
+1. The average similarity of 16 related pairs, such as king and queen, minus the average similarity of 1,000 random pairs.
+2. Words used in similar places end up close, and in this text *king* sits among the names that fill the history plays.
+3. For each pair it scores the real neighbour high and five random words low, instead of a softmax over all 3,257 words.
+
+</details>
 
 ## What broke next
 

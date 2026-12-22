@@ -26,6 +26,8 @@ out = F.scaled_dot_product_attention(q, k, v, is_causal=True)  # all positions a
 python papers/04-transformer/demo.py
 ```
 
+Before you run it, guess which model reaches the lower loss after 1,500 steps, and which trains faster.
+
 Run time on an Apple M5 Pro: 40 s for a full run on the GPU, 12 s with `--quick` on the CPU.
 
 Two character models of about the same size, trained on Tiny Shakespeare with the same text, seed and 1,500 steps (each model draws its own random batches from it): a GRU (a recurrent network) and a 2-block Transformer. Both are scored on the same validation batches. Lower validation loss is better.
@@ -62,6 +64,10 @@ RESULT before=1.61 after=1.72 seconds=21 device=cuda gru_seconds=9 transformer_s
 
 The GRU here is PyTorch's `nn.GRU`, which on an NVIDIA GPU runs on NVIDIA's cuDNN library; whether that is why it keeps up was not tested. The 2.5-times gap above is what the Mac's GPU showed, not what every GPU shows.
 
+### Check your run
+
+Runs so far: losses of 1.61 for the GRU and 1.72 for the Transformer on the M5 Pro's GPU and on an NVIDIA T4, and 1.85 and 2.13 with `--quick` on the Mac's CPU. The training times are what change: the GRU took 28 s against the Transformer's 11 s on the Mac's GPU, 7 s against 5 s on its CPU, and 9 s against 10 s on the T4. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### Re-measured on 11 December 2026
 
 The two models used to be scored on validation batches drawn at random for each of them, so they were not scored on the same text. Both now use the same batches. Training is unchanged; the validation losses moved in the third decimal, from 1.605 to 1.609 for the GRU and from 1.724 to 1.720 for the Transformer. The page showed, from 16 November 2026: `RESULT before=1.61 after=1.72 seconds=42 device=mps gru_seconds=29 transformer_seconds=12`, and `RESULT before=1.85 after=2.12 seconds=13 device=cpu gru_seconds=8 transformer_seconds=5` with `--quick`.
@@ -78,6 +84,21 @@ Translation quality (BLEU, higher is better) and training compute on the WMT 201
 | Transformer, big | 28.4 | 41.8 | 2.3 × 10^19 |
 
 On English-German, in the paper's words, even the base model "surpasses all previously published models and ensembles, at a fraction of the training cost" (page 8). It trained in 12 hours on eight GPUs (page 7).
+
+## Questions
+
+1. Which model learns more per step here?
+2. What does the paper say recurrence costs?
+3. On the T4, the GRU trained as fast as the Transformer. Is the reason known?
+
+<details>
+<summary>Answers</summary>
+
+1. The GRU: 1.61 against 1.72.
+2. Its "inherently sequential nature precludes parallelization within training examples" (page 2). A recurrent layer needs one sequential step per position, where self-attention connects all positions in a constant number of steps (Table 1, page 6).
+3. No. The GRU is PyTorch's `nn.GRU`, which runs on NVIDIA's cuDNN library on that GPU, but whether that is why was not tested.
+
+</details>
 
 ## What broke next
 

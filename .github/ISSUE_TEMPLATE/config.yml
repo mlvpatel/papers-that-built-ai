@@ -1,0 +1,4 @@
+contact_links:
+  - name: A question about a step or a paper
+    url: https://github.com/mlvpatel/papers-that-built-ai/discussions
+    about: Ask in Discussions. Issues are for demos that fail or give different numbers.

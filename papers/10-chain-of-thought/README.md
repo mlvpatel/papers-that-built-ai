@@ -25,6 +25,8 @@ Writing the steps breaks a problem into parts and leaves a trace you can read wh
 python papers/10-chain-of-thought/demo.py
 ```
 
+Before you run it, guess how many of the 100 problems the model gets right when it answers at once, and how many when it writes its steps first.
+
 Run time on an Apple M5 Pro: 684 s (11 minutes) for a full run on the GPU, 1,801 s (30 minutes) on the CPU (`--device cpu`). With `--quick`, 60 s and 188 s.
 
 The first run downloads Qwen2.5-1.5B-Instruct (about 3.1 GB, pinned to one revision so results repeat). The same model answers the first 100 test problems of GSM8K, the benchmark in the paper's Figure 2, twice: first told to give only the final number, then told to reason step by step and put the answer in `\boxed{}`. The problems and their answer keys are copied unchanged into [data/gsm8k-test-1-100.jsonl](../../data/gsm8k-test-1-100.jsonl), and were fixed before the first run. Decoding is greedy, so a rerun on the same machine prints the same text. A step-by-step reply that reaches the 768-token limit before any boxed answer counts as no answer, since its last number comes from the middle of its working.
@@ -94,6 +96,10 @@ Answering at once, 94 of the 100 answers were the same number as on the Mac's GP
 
 The paper puts worked examples in the prompt; the demo asks in words, which an instruction-trained model (step 09) understands.
 
+### Check your run
+
+Runs so far: 11 → 72 of 100 on the M5 Pro's GPU, 11 → 70 on its CPU and 12 → 73 on an NVIDIA T4, so writing the steps was about 60 problems ahead each time. With `--quick`: 2 → 6 of 10 on the Mac's GPU and 2 → 5 on its CPU. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### Changed on 13 December 2026
 
 Until 13 December 2026 the demo used 12 word problems written for it on 15 November 2026. The model got 2 of them answering at once and 11 step by step, both on the GPU (69 s, 16 November 2026) and on the CPU (295 s, 27 November 2026). Twelve problems written by one person are a small and narrow test, so the demo now uses the paper's own benchmark. The same change made a cut-off reply count as no answer. In the old CPU run, the reply to problem 8 ran past the limit and was scored on 13, a number from the middle of its working. It was wrong either way, but a number like that could match the key by chance. The old run's full output is in the repo's history.
@@ -112,6 +118,21 @@ GSM8K, a benchmark of grade-school math word problems (Figure 2, page 2):
 It only works in big models. Chain-of-thought prompting gives no gain for small models and helps only at around 100 billion parameters (page 4), and it actually hurts most models under 10 billion (page 16). Smaller models wrote fluent but illogical chains (page 4). The demo's 1.5-billion-parameter model does not contradict this: Qwen2.5-1.5B-Instruct was fine-tuned on step-by-step math solutions, the chain-of-thought data of Qwen2.5-Math ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), page 5), so it learned to write the steps in training rather than from examples in the prompt.
 
 It is not only math. With PaLM 540B, StrategyQA went from 68.6% to 77.8% and sports understanding from 80.5% to 95.4% (Table 4, page 22).
+
+## Questions
+
+1. How many tokens does a step-by-step reply use, against an answer given at once?
+2. When does a step-by-step reply count as no answer?
+3. The paper found no gain from chain of thought in small models. Why does this 1.5B model gain?
+
+<details>
+<summary>Answers</summary>
+
+1. About 315 per problem, against 4.
+2. When it reaches the 768-token limit before any boxed answer, since its last number comes from the middle of its working.
+3. Qwen2.5-1.5B-Instruct was fine-tuned on step-by-step math solutions (Qwen2.5 technical report, page 5), so it learned to write the steps in training rather than from examples in the prompt.
+
+</details>
 
 ## What broke next
 

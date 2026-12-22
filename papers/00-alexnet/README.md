@@ -29,6 +29,8 @@ def stage(c_in, c_out):  # AlexNet's pattern: convolution, ReLU, max pooling
 python papers/00-alexnet/demo.py
 ```
 
+Before you run it, guess which model labels more test photos right, and by how much. Model B, the CNN, has a third of model A's parameters.
+
 Run time on an Apple M5 Pro: 40 s for a full run on the GPU after the download, 76 s with `--quick` on the CPU.
 
 The first run downloads CIFAR-10 (about 170 MB) into `data/`, which git ignores. This happens only once, but the server can be slow: on 8 December 2026 the download took 29 minutes, so if the progress bar crawls, let it finish. Both models learn the 50,000 training photos for 10 epochs, with Adam, a batch of 128 (the paper's batch size, page 6), the same seed and the same batch order. Model A flattens each photo into 3,072 numbers and passes them through two fully connected layers of 512 units. Model B is the small CNN: three convolution stages, then one fully connected layer of 256 units. Accuracy is measured once, after the last epoch, on the 10,000 test photos. Guessing scores 10%.
@@ -82,6 +84,10 @@ On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.
 RESULT before=53.8 after=74.4 seconds=56 device=cuda cpu_s=15.8 gpu_s=0.6
 ```
 
+### Check your run
+
+Runs so far: 52.2% for model A and 74.4% for the CNN on the M5 Pro's GPU, 53.8% and 74.4% on an NVIDIA T4, and 52.0% and 73.6% with `--quick` on the Mac's CPU. In every run the CNN was more than 20 points ahead. Times depend on your machine and, on the first run, on the download. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ## The paper's numbers
 
 Error rates on the ILSVRC-2010 test set, 1,000 classes (Table 1, page 7). Top-5 error counts a photo as wrong when the right class is not among the model's five best guesses (page 2):
@@ -95,6 +101,21 @@ Error rates on the ILSVRC-2010 test set, 1,000 classes (Table 1, page 7). Top-5 
 In the ILSVRC-2012 competition, one network scored 18.2% top-5 error on the validation set. An average of seven, two of them first trained on the full ImageNet release of 15 million photos, reached 15.3% on the test set; the second-best entry scored 26.2% (Table 2 and text, page 7).
 
 The paper used CIFAR-10 too, in two small side experiments. A four-layer CNN with ReLU reached 25% training error six times faster than the same network with tanh units (Figure 1, page 3), and a four-layer CNN reached 11% test error on CIFAR-10, 13% without the paper's response normalization (page 4).
+
+## Questions
+
+1. Model B has fewer parameters than model A. Why can it still do so much better?
+2. What does the line before RESULT measure, and what did it show on the Mac?
+3. Which two parts of AlexNet does the demo leave out, and what were they for?
+
+<details>
+<summary>Answers</summary>
+
+1. It uses the same small filter at every position, so a pattern learned once is found anywhere in the photo, and it treats nearby pixels as related. Model A has to learn each spot separately.
+2. The time for the same 100 training batches of the CNN on the CPU and on the GPU: 4.2 s against 0.6 s, seven times as long on the CPU.
+3. Data augmentation and dropout, the two defences against overfitting AlexNet relied on (sections 4.1 and 4.2).
+
+</details>
 
 ## What broke next
 

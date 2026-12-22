@@ -34,7 +34,7 @@ You may know eight of these papers by name: Word2Vec, the Transformer, GPT-1, BE
 - If you can run commands in a terminal, go to [Run it](#run-it): install once, run any step, and compare the before and after it prints with the [results](#results). You need Python 3.12 and a laptop, with 16 GB of memory for Act 2.
 - If you work in machine learning, start with [the math](#the-math-behind-each-step), [annotated_gpt.py](papers/annotated_gpt.py), and "The paper's numbers" on each page, where every number is cited by table, figure or page. The papers are linked in the [reading list](docs/reading-list.md).
 
-Every step page has the same five parts: what was broken, the idea, run it, the paper's numbers, and what broke next.
+Every step page has the same five parts: what was broken, the idea, run it, the paper's numbers, and what broke next. Each one also asks you to guess before you run the demo, says where runs so far have landed, and ends with a few questions, answers folded away.
 
 ## The story in 12 steps
 
@@ -199,7 +199,7 @@ Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls
 
 Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
-The results were measured on macOS, on an Apple M5 Pro, and once more on an NVIDIA T4 in Google Colab ([results](#on-an-nvidia-t4)). CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on Windows yet; if one fails there, please open an issue.
+The results were measured on macOS, on an Apple M5 Pro, and once more on an NVIDIA T4 in Google Colab ([results](#on-an-nvidia-t4)). CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on Windows yet; if one fails there, please open an issue. Questions about a step go in [Discussions](https://github.com/mlvpatel/papers-that-built-ai/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
 To run them on an NVIDIA GPU for free, open [colab.ipynb](colab.ipynb) in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mlvpatel/papers-that-built-ai/blob/main/colab.ipynb). It runs every demo at full length on a T4, with the same pinned versions, and downloads all the output as one zip file. On 15 December 2026 the demos took 2 h 19 min there, 1 h 42 min of it for step 11.
 
@@ -489,7 +489,7 @@ class Block(nn.Module):
         return x + self.ff2(F.gelu(self.ff1(self.ln2(x))))  # [05] [GPT-2 #22] [06 GELU]
 ```
 
-It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`.
+It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`. With `--quick` on the Mac's CPU it went from 4.195 to 2.262, and the repo's tests count a `--quick` run as working if the held-out loss falls by at least 0.9.
 
 ## How the repo is built
 

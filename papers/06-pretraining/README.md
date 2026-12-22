@@ -23,6 +23,8 @@ loss = F.cross_entropy(model(x).flatten(0, 1), y.flatten())
 python papers/06-pretraining/demo.py
 ```
 
+Before you run it, guess how often each model picks the real line, where chance is 50%.
+
 Run time on an Apple M5 Pro: 84 s for a full run on the GPU, 41 s with `--quick` on the CPU.
 
 The test: given a line of Shakespeare and the same words in shuffled order, which one is real? Lines are lowercased with punctuation removed, so word order is the only clue. Each model picks the order it finds more likely, meaning the lower next-character loss. Model A learns from the 300 task lines only. Model B, the same network from the same seed with the same 3,000 steps, learns from the whole text with every test line cut out. Chance is 50%. Neither model is ever trained as a classifier, so the demo shows the first stage, pre-training, on its own; [What was tried first](#what-was-tried-first) explains why the second stage was left out.
@@ -73,6 +75,10 @@ On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.
 RESULT before=61.6 after=91.4 seconds=79 device=cuda
 ```
 
+### Check your run
+
+Runs so far on a GPU: five seeds on the M5 Pro gave 59.6% to 62.6% for model A and 90.4% to 94.2% for model B, and an NVIDIA T4 gave 61.6% and 91.4%. With `--quick` on the Mac's CPU, which pre-trains for fewer steps: 63.8% and 72.6%. The repo's tests count a `--quick` run as working if model B is ahead by at least 4 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### What was tried first
 
 Two earlier versions followed GPT-1's second stage more closely: fine-tune a classifier on 300 labeled lines. Settings were fixed before the first run, and the bar was a 10-point gap.
@@ -95,6 +101,21 @@ BERT's GLUE test averages, leaving out the WNLI task (Table 1, page 6):
 | OpenAI GPT | 75.1 |
 | BERT-Base, the same size as GPT | 79.6 |
 | BERT-Large | 82.1 |
+
+## Questions
+
+1. Model A's training loss falls to 0.14. Why does it pick the real line only 59.8% of the time?
+2. Neither model is trained as a classifier. How does each one choose?
+3. Why did the earlier versions with a fine-tuned classifier fail?
+
+<details>
+<summary>Answers</summary>
+
+1. It learned its 300 lines almost by heart, not how the language works.
+2. It picks the order it finds more likely, the one with the lower next-character loss.
+3. Pre-training had worked: the model already preferred the real word order 93% of the time with no labels. The small fine-tuning recipe threw that knowledge away.
+
+</details>
 
 ## What broke next
 

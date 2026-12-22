@@ -25,6 +25,8 @@ budget_steps = max(1, round(budget / n))  # smaller models get more steps
 python papers/07-scaling/demo.py
 ```
 
+Before you run it, guess which of the five widths ends up best when every size gets the same compute.
+
 Run time on an Apple M5 Pro: 115 s for a full run on the GPU, 55 s with `--quick` on the CPU.
 
 The demo trains five widths of the step 06 model on Tiny Shakespeare. First every size gets the same 1,000 steps (Kaplan). Then every size gets the same compute, equal to the 64-wide model's 1,000 steps, so the small models train longer and the big ones shorter (Chinchilla). Every run lowers its learning rate tenfold over its own steps, as Chinchilla's runs did (page 5), and every size is scored on the same validation batches. Lower validation loss is better.
@@ -64,6 +66,10 @@ On an NVIDIA Tesla T4 in Google Colab, 15 December 2026, a full run from [colab.
 RESULT before=2.35 after=1.70 seconds=116 device=cuda best_size_at_fixed_compute=50816
 ```
 
+### Check your run
+
+Runs so far: `RESULT before=2.35 after=1.70`, with the 32-wide model best at the same compute, on the M5 Pro's GPU and on an NVIDIA T4, and 2.69 → 2.16 with the same best size with `--quick` on the Mac's CPU. The repo's tests count a `--quick` run as working if, with the same steps, the largest model's loss is at least 0.25 below the smallest's. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### Re-measured on 11 December 2026
 
 Until then every size trained at one fixed learning rate, 0.001, and each size was scored on validation batches drawn at random for it. Now every size is scored on the same batches, and every run decays its learning rate tenfold over its own steps, since Chinchilla matched its schedule to each run's length and found that one more than 25% too long clearly hurt (page 3; Figure A1, page 23). Both choices were fixed before the new run. Every loss rose, by 0.04 to 0.18, while the same change of validation batches moved step 04's losses only in the third decimal, so the decay is the likely cause, probably because these runs are short and a lower rate late in a run slows the learning still to be done. The best size at fixed compute moved from the 64-wide model to the 32-wide one. The page showed this run, from 16 November 2026, with the valley's bottom at 64 wide:
@@ -92,6 +98,21 @@ Chinchilla's fits put that exponent at 0.46 to 0.50, against Kaplan's 0.73 (Tabl
 | Chinchilla | 70 billion | 1.4 trillion |
 
 With the same compute, Chinchilla reached 67.5% average accuracy on the MMLU benchmark, more than 7% better than Gopher (page 1).
+
+## Questions
+
+1. Which size is best with the same steps, and which with the same compute?
+2. Why does only the large side of Chinchilla's valley show?
+3. At the same compute, how often does the 32-wide model read the training text, and how does that compare with Chinchilla?
+
+<details>
+<summary>Answers</summary>
+
+1. With the same steps, the largest, 192 wide, at 1.702. With the same compute, the smallest, 32 wide, at 1.968.
+2. Its small side would need a model too small for this budget, and none of the five sizes is.
+3. About 16 times. Chinchilla read each of its text sources 0.13 to 1.24 times, apart from Wikipedia at 3.4 (Table A1, page 22).
+
+</details>
 
 ## What broke next
 
