@@ -76,3 +76,13 @@ def test_colab_notebook_runs_every_demo_without_outputs():
     for path in DEMOS:  # a new or renamed demo must reach the notebook too
         assert f"python {path.relative_to(ROOT).as_posix()}" in text
     assert not any(c["outputs"] for c in code)  # a run's output stays out of the repo
+
+
+@pytest.mark.parametrize(
+    "page", sorted(ROOT.glob("papers/*/README.md")), ids=lambda p: p.parent.name
+)
+def test_every_step_page_lets_readers_check_themselves(page):
+    text = page.read_text(encoding="utf-8")
+    assert "\nBefore you run it, guess " in text
+    assert "\n### Check your run\n" in text
+    assert "\n## Questions\n" in text and "<summary>Answers</summary>" in text

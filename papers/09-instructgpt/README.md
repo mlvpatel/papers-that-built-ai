@@ -22,6 +22,8 @@ The reward model works like a reviewer who has learned the team's taste and can 
 python papers/09-instructgpt/demo.py
 ```
 
+Before you run it, guess how many of the ten checks the base model passes.
+
 Run time on an Apple M5 Pro: 21 s for a full run on the GPU, 33 s on the CPU (`--device cpu`).
 
 The first run downloads two models (about 6.2 GB together, each pinned to one revision): Qwen2.5-1.5B, a base model trained only to predict the next token, and Qwen2.5-1.5B-Instruct, the same model after Qwen trained it to follow instructions. Qwen's training has more stages than the paper's three: over a million supervised examples, then two rounds of reinforcement learning, DPO and GRPO ([Qwen2.5 technical report](https://arxiv.org/abs/2412.15115), page 1). So the demo shows one model before and after instruction training, though not before and after human feedback alone, which is what separated the paper's models (page 3).
@@ -31,6 +33,11 @@ Both models get the same ten instructions, 120 tokens and greedy decoding. The b
 Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026:
 
 ```text
+
+### Check your run
+
+Runs so far: 5 → 8 of 10 on the M5 Pro's GPU and on its CPU, where every check came out the same, and 4 → 8 on an NVIDIA T4, where the base model's poem ran to four lines. Some replies changed a few words from one machine to the next. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ### Reply with only the word yes.  (check: only_yes)
 --- Qwen/Qwen2.5-1.5B: pass ---
 Yes.
@@ -152,6 +159,21 @@ Outputs from the 1.3-billion-parameter InstructGPT were preferred to those of th
 | Toxic outputs when asked to be respectful | | about 25% fewer | page 3 |
 
 It did not reduce bias on the Winogender and CrowS-Pairs tests (page 3). The training was cheap next to pre-training: 60 petaflop/s-days for the 175B model's PPO run against 3,640 for GPT-3 itself (page 17).
+
+## Questions
+
+1. How are the two models related?
+2. Which instruction did both models fail, and how?
+3. Why might the base model do better than you'd expect?
+
+<details>
+<summary>Answers</summary>
+
+1. They are the same model, Qwen2.5-1.5B, before and after Qwen trained it to follow instructions.
+2. The five-word answer about the capital of France. The base model wrote six words and the Instruct model one.
+3. Qwen2.5's pre-training data includes synthetic text written by Qwen2's instruction-tuned models (Qwen2.5 technical report, page 3), so it has probably read many replies that follow instructions.
+
+</details>
 
 ## What broke next
 

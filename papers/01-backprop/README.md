@@ -35,6 +35,8 @@ Before training, the demo checks these against PyTorch's autograd and stops if a
 python papers/01-backprop/demo.py
 ```
 
+Before you run it, guess how many of the four XOR points model A can get right with no hidden layer.
+
 Run time on an Apple M5 Pro: about 1 s on the CPU. `--quick` is the same run.
 
 Model A has no hidden layer. Model B has a hidden layer of four units. Both start from the same seed and train for 2,000 steps on the four XOR points. The table shows each model's output for each input; above 0.5 counts as 1.
@@ -59,9 +61,28 @@ In Google Colab, 15 December 2026, where step 01 also runs on the CPU, [colab.ip
 RESULT before=50 after=100 seconds=4 device=cpu
 ```
 
+### Check your run
+
+Runs so far: the same table and `RESULT before=50 after=100` on the Mac's CPU and in Colab. The hand-written gradients matched autograd's with a gap of 0 on the Mac and 2e-09 in Colab; the demo stops if the gap reaches 1e-6. The repo's tests count a run as working if model B scores at least 25 points higher than model A. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ## The paper's numbers
 
 The 1986 paper shows backpropagation on its own example tasks in its figures. The copy linked above is a scan with no text layer, so this page could not machine-check those figures and quotes only the abstract from the publisher's page. Its key claim is the one this demo shows: "The ability to create useful new features distinguishes back-propagation from earlier, simpler methods such as the perceptron-convergence procedure."
+
+## Questions
+
+1. Why does model A answer 0.50 for every input?
+2. In the hand-written backward pass, what is `1 - h**2`?
+3. Here the output signal is output minus target. What does the squared error in the math section add to it?
+
+<details>
+<summary>Answers</summary>
+
+1. No straight line puts XOR's two 1s on one side and its two 0s on the other, so under this loss its best answer is 0.50 everywhere, which scores 2 of 4.
+2. The derivative of tanh, written with the hidden layer's outputs: tanh'(z) = 1 - tanh(z)^2. It turns the signal from the layer above into the hidden layer's own error signal.
+3. A factor f'(z), the derivative of the output unit's activation.
+
+</details>
 
 ## What broke next
 

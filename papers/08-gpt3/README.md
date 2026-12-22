@@ -24,6 +24,8 @@ The model is GPT-2's design with some sparse attention layers added (page 8), ma
 python papers/08-gpt3/demo.py
 ```
 
+Before you run it, guess how many of the 16 items the base model gets right from the task description alone.
+
 Run time on an Apple M5 Pro: 12 s for a full run on the GPU, 48 s on the CPU (`--device cpu`).
 
 The first run downloads Pythia-1.4B (about 2.9 GB, pinned to one revision so results repeat), a base model trained only to predict the next token on 2020-era web text. It does two small tasks: label a review positive or negative, and rewrite a date as YYYY-MM-DD. Each item is asked twice: with only the task description, then with a few solved examples above it. The model, its weights and the items stay the same; only the prompt changes. An answer counts when the first line of the reply starts with it.
@@ -73,6 +75,10 @@ RESULT before=4 after=16 seconds=53 device=cuda items=16
 
 The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 53 s include loading the model, which on a new Colab machine means downloading it.
 
+### Check your run
+
+Runs so far: 3 → 16 of 16 on the M5 Pro's GPU, and 4 → 16 on its CPU and on an NVIDIA T4, where the extra point was the walking-shoes review both times. Greedy decoding repeats exactly on one machine; on another, a near tie between two tokens can tip a reply either way. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+
 ## The paper's numbers
 
 GPT-3 175B on basic arithmetic, where the answer must be exactly right (Table 3.9, page 23):
@@ -86,6 +92,21 @@ GPT-3 175B on basic arithmetic, where the answer must be exactly right (Table 3.
 Size matters as much as the examples. The 13-billion-parameter model solves 2-digit addition and subtraction only about half the time, even few-shot (page 22). Across 42 benchmarks, few-shot accuracy climbs faster with model size than zero-shot accuracy does (Figure 1.3, page 5).
 
 On TriviaQA, answering from memory with no documents, GPT-3 scores 64.3% zero-shot, 68.0% one-shot and 71.2% few-shot, and the paper calls the last state of the art against fine-tuned models in the same closed-book setting (page 5).
+
+## Questions
+
+1. What changes between the zero-shot and few-shot runs?
+2. One zero-shot reply was "the review is positive". Why is it counted wrong?
+3. In the paper, did examples help 2-digit multiplication as much as 2-digit addition?
+
+<details>
+<summary>Answers</summary>
+
+1. Only the prompt, which gains a few solved examples. The model, its weights and the items stay the same.
+2. An answer counts only when the first line of the reply starts with it. That reply has the right idea in the wrong format.
+3. No. From zero-shot to few-shot, GPT-3 175B went from 76.9% to 100.0% on 2-digit addition but from 19.8% to 29.2% on 2-digit multiplication (Table 3.9, page 23).
+
+</details>
 
 ## What broke next
 
