@@ -137,6 +137,8 @@ RESULT before=4 after=8 seconds=91 device=cuda checks=10
 
 Six replies changed some of their words against the Mac's GPU run, and one check changed with them: the base model's poem about debugging ran to four lines instead of three. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 91 s include loading both models, which on a new Colab machine means downloading them.
 
+On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0 and scored the same: 5 → 8 on the GPU (18 s) and on the CPU (45 s). The T4 run has not been repeated.
+
 ### Changed on 13 December 2026
 
 Until 13 December 2026 the demo compared Pythia-1.4B, a base model from EleutherAI, with Qwen2.5-1.5B-Instruct on three instructions: a haiku, checked only by counting 3 lines, three tips, and an explanation in one or two sentences. Pythia passed 0 of 3 and Qwen Instruct 3 of 3 on the GPU (13 s, 16 November 2026), and 1 of 3 against 3 of 3 on the CPU (30 s, 27 November 2026). Pythia read each instruction as the start of a forum page: it answered as "A:" and repeated one sentence until its tokens ran out. The two models came from different labs and were trained on different data, so that result could not separate instruction training from everything else, and three loose checks measured little. The base model is now the one the Instruct model was trained from, and the ten checks are exact. The old run's full output is in the repo's history.

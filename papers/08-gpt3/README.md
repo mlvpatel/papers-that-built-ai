@@ -75,6 +75,8 @@ RESULT before=4 after=16 seconds=53 device=cuda items=16
 
 The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 53 s include loading the model, which on a new Colab machine means downloading it.
 
+On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0 and scored the same: 3 → 16 on the GPU (9 s) and 4 → 16 on the CPU (42 s). The T4 run has not been repeated.
+
 ### Check your run
 
 Runs so far: 3 → 16 of 16 on the M5 Pro's GPU, and 4 → 16 on its CPU and on an NVIDIA T4, where the extra point was the walking-shoes review both times. Greedy decoding repeats exactly on one machine; on another, a near tie between two tokens can tip a reply either way. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
