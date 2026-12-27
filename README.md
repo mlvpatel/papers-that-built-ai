@@ -147,11 +147,13 @@ The CPU column was measured with `--device cpu` on the same machine, on 27 Novem
 
 With `--quick`, steps 10 and 11 ask only their first 10 problems. On 17 December 2026 step 10 went from 2/10 to 6/10 in 60 s on the GPU and from 2/10 to 5/10 in 188 s on the CPU, and step 11 from 3/10 to 5/10 on both, in 728 s and 2,438 s.
 
+Run again on 22 and 24 December 2026, after `transformers` moved from 5.23.0 to 5.25.0 for a security fix in a part these demos don't use. On the same Mac, every score and token count came out the same: all four steps at full length on the GPU, steps 08 and 09 on the CPU, and steps 10 and 11 with `--quick` on both. The full GPU runs took 9 s, 18 s, 613 s and 2,169 s; the table keeps the first times. The full CPU runs of steps 10 and 11 and the T4 runs below have not been repeated with 5.25.0.
+
 Changed on 13 December 2026: step 09 now compares one model before and after instruction training, with ten instructions that code checks exactly, and steps 10 and 11 use slices of the benchmarks their papers report, fixed before the first run. A step-by-step reply cut off before its answer now counts as no answer. Until then this table showed, on the GPU and then the CPU: 09, Pythia against Qwen Instruct on three instructions, 0/3 → 3/3 and 1/3 → 3/3; 10, twelve hand-written problems, 2/12 → 11/12 both times; 11, four problems, 3/4 → 4/4 and 4/4 → 3/4. Each page says why it changed.
 
 ### On an NVIDIA T4
 
-Run on 15 December 2026 in Google Colab, on an NVIDIA Tesla T4 (16 GB), with [colab.ipynb](colab.ipynb) and the pinned versions (PyTorch 2.15.0 built for CUDA 13.2, Transformers 5.23.0). Every demo ran at full length on the GPU, except step 01, which runs on the CPU. Each page shows the RESULT line and what changed.
+Run on 15 December 2026 in Google Colab, on an NVIDIA Tesla T4 (16 GB), with [colab.ipynb](colab.ipynb) and the versions pinned that day (PyTorch 2.15.0 built for CUDA 13.2, Transformers 5.23.0). Every demo ran at full length on the GPU, except step 01, which runs on the CPU. Each page shows the RESULT line and what changed.
 
 | Step | Tesla T4 | Apple M5 Pro GPU, from the tables above |
 |---|---|---|

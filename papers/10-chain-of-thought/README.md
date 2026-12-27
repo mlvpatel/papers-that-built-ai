@@ -94,6 +94,8 @@ RESULT before=12 after=73 seconds=1456 device=cuda direct_tokens=370 step_tokens
 
 Answering at once, 94 of the 100 answers were the same number as on the Mac's GPU, and problem 8 was right only on the T4. Step by step, 91 were the same; problems 65 and 66 were right only on the T4, and 71 only on the Mac. One reply reached the 768-token limit, against two on the Mac. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The step-by-step part took 1,420 s, against 668 s on the Mac's GPU; whether the emulation is why was not tested. The gap between the two ways of answering stayed about 60 problems.
 
+On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0. The full GPU run gave the same scores and token counts (613 s), and so did `--quick` on the GPU (61 s) and on the CPU (210 s). The full CPU run and the T4 run have not been repeated.
+
 The paper puts worked examples in the prompt; the demo asks in words, which an instruction-trained model (step 09) understands.
 
 ### Check your run

@@ -53,6 +53,7 @@ def test_act2_loads_safetensors_at_the_pinned_commit(where, monkeypatch):
     tokenizer, model = hub.calls
     assert tokenizer["revision"] == model["revision"] == PIN
     assert model["use_safetensors"] is True  # never unpickle downloaded weights
+    assert model["use_kernels"] is False  # never run compiled code from the Hub
 
 
 @pytest.mark.parametrize("where", ACT2)
