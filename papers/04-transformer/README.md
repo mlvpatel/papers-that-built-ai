@@ -66,7 +66,7 @@ The GRU here is PyTorch's `nn.GRU`, which on an NVIDIA GPU runs on NVIDIA's cuDN
 
 ### Check your run
 
-Runs so far: losses of 1.61 for the GRU and 1.72 for the Transformer on the M5 Pro's GPU and on an NVIDIA T4, and 1.85 and 2.13 with `--quick` on the Mac's CPU. The training times are what change: the GRU took 28 s against the Transformer's 11 s on the Mac's GPU, 7 s against 5 s on its CPU, and 9 s against 10 s on the T4. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+Runs so far: losses of 1.61 for the GRU and 1.72 for the Transformer on the M5 Pro's GPU and on an NVIDIA T4, and 1.85 and 2.13 with `--quick` on the Mac's CPU. The training times are what change: the GRU took 28 s against the Transformer's 11 s on the Mac's GPU, and 7 s against 5 s on its CPU. The T4 took 9 s against 10 s on 15 December, and 9 s against 9 s on 28 December. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ### Re-measured on 11 December 2026
 
