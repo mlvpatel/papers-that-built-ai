@@ -89,7 +89,7 @@ The demo used to draw its validation batches from the same random numbers as its
 
 Top-1 error on ImageNet validation, in percent with 10-crop testing (Table 2, page 5). Each ResNet has the same layers and parameters as the plain network next to it, plus the skip connections:
 
-| | Plain | ResNet |
+| Depth | Plain | ResNet |
 |---|---|---|
 | 18 layers | 27.94 | 27.88 |
 | 34 layers | 28.54 | 25.03 |

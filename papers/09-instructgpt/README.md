@@ -156,8 +156,8 @@ Outputs from the 1.3-billion-parameter InstructGPT were preferred to those of th
 | Measure | GPT-3 | InstructGPT | Source |
 |---|---|---|---|
 | Made-up facts on tasks where the answer is in the input | 41% | 21% | page 3 |
-| Truthful and informative answers on TruthfulQA | | about twice as often | page 3 |
-| Toxic outputs when asked to be respectful | | about 25% fewer | page 3 |
+| Truthful and informative answers on TruthfulQA | baseline | about twice as often | page 3 |
+| Toxic outputs when asked to be respectful | baseline | about 25% fewer | page 3 |
 
 It did not reduce bias on the Winogender and CrowS-Pairs tests (page 3). The training was cheap next to pre-training: 60 petaflop/s-days for the 175B model's PPO run against 3,640 for GPT-3 itself (page 17).
 

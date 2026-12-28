@@ -81,7 +81,10 @@ def load(name, revision, device):
             use_kernels=False,  # never run compiled code downloaded from the Hub
         )
     except OSError as err:  # no network, the Hub is down, or the disk is full
-        raise SystemExit(f"Could not load {name}: {err}") from err
+        raise SystemExit(
+            f"Could not load {name}. Check your connection and free disk space, "
+            f"then run the demo again. ({err})"
+        ) from err
     return tok, model.to(device).eval()
 
 

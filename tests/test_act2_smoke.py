@@ -59,6 +59,17 @@ def test_act2_demo_runs_end_to_end(demo, limits, monkeypatch, capsys):
     assert RESULT.match(last_line), last_line
 
 
+def test_step_09_says_which_reply_it_is_writing(monkeypatch, capsys):
+    monkeypatch.setattr(inst, "load", tiny)
+    monkeypatch.setattr(inst, "MAX_NEW", 2)
+
+    inst.main(["--device", "cpu"])
+
+    out, err = capsys.readouterr()
+    assert re.findall(r"reply (\d+) of 10", err) == [str(i) for i in range(1, 11)] * 2
+    assert "reply 1 of 10" not in out  # the output on the page stays as it was
+
+
 @pytest.mark.parametrize("demo, limits", CASES[2:], ids=["10", "11"])
 def test_quick_asks_the_first_ten_problems_twice(demo, limits, monkeypatch, capsys):
     monkeypatch.setattr(demo, "load", tiny)
