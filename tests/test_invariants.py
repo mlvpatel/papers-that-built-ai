@@ -87,7 +87,7 @@ def test_every_step_page_lets_readers_check_themselves(page):
     # Drop the code blocks as GitHub reads them: one ends at a bare fence at least as
     # long as the fence that opened it, so output with ``` in it needs a longer one.
     text = page.read_text(encoding="utf-8")
-    text = re.sub(r"(?ms)^(`{3,}).*?^\1`*[ \t]*$", "", text)
+    text = re.sub(r"(?ms)^ {0,3}(`{3,}).*?^ {0,3}\1`*[ \t]*$", "", text)
     assert "\nRESULT " not in text  # the demo's output stays inside its block
     assert "\nBefore you run it, guess " in text
     assert "\n### Check your run\n" in text
