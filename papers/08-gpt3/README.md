@@ -75,7 +75,7 @@ RESULT before=4 after=16 seconds=53 device=cuda items=16
 
 The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 53 s include loading the model, which on a new Colab machine means downloading it.
 
-On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0 and scored the same: 3 → 16 on the GPU (9 s) and 4 → 16 on the CPU (42 s). The T4 run has not been repeated.
+On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0 and scored the same: 3 → 16 on the GPU (9 s) and 4 → 16 on the CPU (42 s). On 28 December the T4 ran it again with 5.25.0 and printed the same answers as on 15 December, 4 → 16 (42 s).
 
 ### Check your run
 

@@ -147,7 +147,7 @@ The CPU column was measured with `--device cpu` on the same machine, on 27 Novem
 
 With `--quick`, steps 10 and 11 ask only their first 10 problems. On 17 December 2026 step 10 went from 2/10 to 6/10 in 60 s on the GPU and from 2/10 to 5/10 in 188 s on the CPU, and step 11 from 3/10 to 5/10 on both, in 728 s and 2,438 s.
 
-Run again on 22 and 24 December 2026, after `transformers` moved from 5.23.0 to 5.25.0 for a security fix in a part these demos don't use. On the same Mac, every score and token count came out the same: all four steps at full length on the GPU, steps 08 and 09 on the CPU, and steps 10 and 11 with `--quick` on both. The full GPU runs took 9 s, 18 s, 613 s and 2,169 s; the table keeps the first times. The full CPU runs of steps 10 and 11 and the T4 runs below have not been repeated with 5.25.0.
+Run again on 22 and 24 December 2026, after `transformers` moved from 5.23.0 to 5.25.0 for a security fix in a part these demos don't use. On the same Mac, every score and token count came out the same: all four steps at full length on the GPU, steps 08 and 09 on the CPU, and steps 10 and 11 with `--quick` on both. The full GPU runs took 9 s, 18 s, 613 s and 2,169 s; the table keeps the first times. The full CPU runs of steps 10 and 11 have not been repeated with 5.25.0. The T4 ran everything again on 28 December, as described [below](#on-an-nvidia-t4).
 
 Changed on 13 December 2026: step 09 now compares one model before and after instruction training, with ten instructions that code checks exactly, and steps 10 and 11 use slices of the benchmarks their papers report, fixed before the first run. A step-by-step reply cut off before its answer now counts as no answer. Until then this table showed, on the GPU and then the CPU: 09, Pythia against Qwen Instruct on three instructions, 0/3 → 3/3 and 1/3 → 3/3; 10, twelve hand-written problems, 2/12 → 11/12 both times; 11, four problems, 3/4 → 4/4 and 4/4 → 3/4. Each page says why it changed.
 
@@ -174,6 +174,8 @@ Run on 15 December 2026 in Google Colab, on an NVIDIA Tesla T4 (16 GB), with [co
 Every demo except step 04 showed its idea on the T4. Steps 02, 05 and 07, and step 04's losses, matched the Mac to the printed digits; the rest moved a little, as runs on different hardware do. Step 04's speed did not carry over: the GRU trained as fast as the Transformer, so the speed that was the paper's argument did not show on this GPU. Its page has the details.
 
 PyTorch reported that the T4 has no bfloat16 arithmetic in its hardware, so the Act 2 models, which load in bfloat16, ran on PyTorch's emulation of it. They scored within three items of the Mac, and as on the CPU, the changes come from rounding where two tokens are nearly tied, and in step 11 from R1's random numbers. Act 2 was slower: the step-by-step part of step 10 took 1,420 s against 668 s, and R1's part of step 11 took 5,015 s against 1,975 s. Whether the emulation causes that was not tested. Each time counts from the start of the run, so for steps 00, 08 and 09 it can include a download that the Mac's times leave out.
+
+The notebook ran again in full on a T4 on 28 December 2026, with Transformers 5.25.0; the table keeps the 15 December run. Steps 08 to 11 gave the same answers, scores and token counts as on 15 December, in 42 s, 87 s, 1,503 s and 6,180 s. Steps 01, 02, 04 and 07 gave the same scores too, and step 04 again showed no speed gap, with 9 s for each model. The rest moved a little: step 00 gave 53.8% → 74.6%, step 03 25.7% → 97.3%, step 06 60.0% → 91.4% and `annotated_gpt.py` 4.195 → 1.807. Step 05 gave the same 3.36 → 1.67, with 1.87 instead of 1.88 for the 2-block model.
 
 ## Run it
 
@@ -491,7 +493,7 @@ class Block(nn.Module):
         return x + self.ff2(F.gelu(self.ff1(self.ln2(x))))  # [05] [GPT-2 #22] [06 GELU]
 ```
 
-It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794, and runs on 16 and 28 December gave 1.802 and 1.807. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`. With `--quick` on the Mac's CPU it went from 4.195 to 2.262, and the repo's tests count a `--quick` run as working if the held-out loss falls by at least 0.9.
+It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794, and runs on 16 and 28 December gave 1.802 and 1.807. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`, and on 28 December 1.807. With `--quick` on the Mac's CPU it went from 4.195 to 2.262, and the repo's tests count a `--quick` run as working if the held-out loss falls by at least 0.9.
 
 ## How the repo is built
 
