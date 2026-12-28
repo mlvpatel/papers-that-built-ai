@@ -491,7 +491,7 @@ class Block(nn.Module):
         return x + self.ff2(F.gelu(self.ff1(self.ln2(x))))  # [05] [GPT-2 #22] [06 GELU]
 ```
 
-It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`. With `--quick` on the Mac's CPU it went from 4.195 to 2.262, and the repo's tests count a `--quick` run as working if the held-out loss falls by at least 0.9.
+It trains on Tiny Shakespeare in 54 seconds on an Apple M5 Pro GPU, then writes its own text. Over five seeds, `--seed 0` to `--seed 4`, run on 11 December 2026, its held-out loss after training was between 1.762 and 1.791; the results table shows the first run, 1.794, and runs on 16 and 28 December gave 1.802 and 1.807. On an NVIDIA T4 in Google Colab, on 15 December 2026, it gave `RESULT before=4.195 after=1.799 seconds=61 device=cuda steps=3954`. With `--quick` on the Mac's CPU it went from 4.195 to 2.262, and the repo's tests count a `--quick` run as working if the held-out loss falls by at least 0.9.
 
 ## How the repo is built
 

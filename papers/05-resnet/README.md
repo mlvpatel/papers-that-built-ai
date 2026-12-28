@@ -79,7 +79,7 @@ RESULT before=3.36 after=1.67 seconds=151 device=cuda shallow=1.88
 
 ### Check your run
 
-Runs so far, five seeds on the M5 Pro's GPU: 3.36 every time for 24 blocks without skips, 1.64 to 1.67 with them, and 1.87 to 1.98 for 2 blocks. An NVIDIA T4 gave the same three losses as the Mac's first run: 3.36, 1.67 and 1.88. With `--quick` on the Mac's CPU: 3.36, 2.10 and 2.58. The repo's tests count a `--quick` run as working if skip connections lower the 24-block loss by at least 0.6. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+Runs up to 28 December 2026 on the M5 Pro's GPU: 3.36 every time for 24 blocks without skips, 1.64 to 1.67 with them, and 1.86 to 1.98 for 2 blocks. An NVIDIA T4 gave the same three losses as the Mac's first run: 3.36, 1.67 and 1.88. With `--quick` on the Mac's CPU: 3.36, 2.10 and 2.58. The repo's tests count a `--quick` run as working if skip connections lower the 24-block loss by at least 0.6. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ### Re-measured on 11 December 2026
 

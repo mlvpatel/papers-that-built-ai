@@ -82,7 +82,7 @@ The first full run of this demo had no gradient clipping. The attention model's 
 
 ### Check your run
 
-Runs so far, at length 32 on a GPU: five seeds on the M5 Pro gave 24.9% to 25.7% without attention and 94.8% to 97.6% with it, and an NVIDIA T4 gave 25.3% and 95.8%. With `--quick` on the Mac's CPU: 23.4% and 65.3%. The repo's tests count a `--quick` run as working if attention is ahead by at least 20 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+Runs up to 28 December 2026, at length 32 on a GPU: the M5 Pro gave 24.2% to 26.0% without attention and 94.2% to 98.0% with it, and an NVIDIA T4 gave 25.3% and 95.8%. With `--quick` on the Mac's CPU: 23.4% and 65.3%. The repo's tests count a `--quick` run as working if attention is ahead by at least 20 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ## The paper's numbers
 
