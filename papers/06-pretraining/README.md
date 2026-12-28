@@ -77,7 +77,7 @@ RESULT before=61.6 after=91.4 seconds=79 device=cuda
 
 ### Check your run
 
-Runs so far on a GPU: five seeds on the M5 Pro gave 59.6% to 62.6% for model A and 90.4% to 94.2% for model B, and an NVIDIA T4 gave 61.6% and 91.4%. With `--quick` on the Mac's CPU, which pre-trains for fewer steps: 63.8% and 72.6%. The repo's tests count a `--quick` run as working if model B is ahead by at least 4 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+Runs up to 28 December 2026 on a GPU: the M5 Pro gave 59.4% to 62.6% for model A and 90.4% to 94.2% for model B, and an NVIDIA T4 gave 61.6% and 91.4%. With `--quick` on the Mac's CPU, which pre-trains for fewer steps: 63.8% and 72.6%. The repo's tests count a `--quick` run as working if model B is ahead by at least 4 points. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ### What was tried first
 
