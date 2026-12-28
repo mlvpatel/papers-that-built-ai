@@ -86,7 +86,7 @@ RESULT before=53.8 after=74.4 seconds=56 device=cuda cpu_s=15.8 gpu_s=0.6
 
 ### Check your run
 
-Runs so far: 52.2% for model A and 74.4% for the CNN on the M5 Pro's GPU, 53.8% and 74.4% on an NVIDIA T4, and 52.0% and 73.6% with `--quick` on the Mac's CPU. In every run the CNN was more than 20 points ahead. Times depend on your machine and, on the first run, on the download. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
+Runs so far: 52.2% for model A and 74.4% for the CNN on the M5 Pro's GPU, 53.8% and 74.4% on an NVIDIA T4 on 15 December and 53.8% and 74.6% on 28 December, and 52.0% and 73.6% with `--quick` on the Mac's CPU. In every run the CNN was more than 20 points ahead. Times depend on your machine and, on the first run, on the download. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ## The paper's numbers
 
