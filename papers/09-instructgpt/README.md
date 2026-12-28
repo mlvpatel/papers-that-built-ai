@@ -32,7 +32,7 @@ Both models get the same ten instructions, 120 tokens and greedy decoding. The b
 
 Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026:
 
-```text
+````text
 ### Reply with only the word yes.  (check: only_yes)
 --- Qwen/Qwen2.5-1.5B: pass ---
 Yes.
@@ -116,7 +116,7 @@ The vast expanse of the ocean covers approximately 71% of Earth's surface and is
 
 checks passed: Qwen base 5/10, Qwen Instruct 8/10
 RESULT before=5 after=8 seconds=21 device=mps checks=10
-```
+````
 
 The base model passes 5 of the 10 checks and the Instruct model 8. The base model does better than you might expect: it stops by itself, writes the tips as a numbered list, and gives the JSON with nothing around it. Where it fails, it answers the question and drops the rule: a paragraph with capital letters when asked for none, three sentences when asked for two, a title in quotation marks instead of brackets, and no closing phrase. The Instruct model keeps all four of those rules. Both miss the five-word answer, the base model with six words and the Instruct model with one, and the Instruct model writes its poem in four lines.
 
