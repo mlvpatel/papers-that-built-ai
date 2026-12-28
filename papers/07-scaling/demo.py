@@ -124,9 +124,7 @@ def plot(sizes, fixed_steps, fixed_compute, steps, targets):
                 )
             left.set_ylabel("validation loss")
             fig.tight_layout()
-            # the dark copy keeps the page background showing through
-            dark = theme != "default"
-            fig.savefig(target, format="png", dpi=120, transparent=dark)
+            fig.savefig(target, format="png", dpi=120)
 
 
 def main(argv=None):

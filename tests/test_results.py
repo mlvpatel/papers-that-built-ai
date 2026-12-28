@@ -1,4 +1,4 @@
-"""Train each Act 1 demo with --quick on the CPU and check it still shows its idea.
+"""Train the Act 1 demos with --quick and check they still show their ideas.
 
 These take minutes, so they run only when asked for:
     python -m pytest -m results
@@ -8,7 +8,8 @@ machine, but another CPU rounds a little differently. Every margin is about half
 the gap the quick run showed on the Apple M5 Pro, so rounding passes and a demo
 that stops showing its idea fails. Step 00 is left out because its first run
 downloads CIFAR-10, which can take half an hour. Step 04 is checked only on
-Apple's GPU: of the hardware tried, only there is its speed gap clear.
+Apple's GPU: of the hardware tried, only there is its speed gap clear. The others run
+on the CPU.
 """
 
 import pytest

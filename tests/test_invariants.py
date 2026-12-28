@@ -66,7 +66,7 @@ def test_act2_turns_a_failed_download_into_one_line(where, monkeypatch):
 
     monkeypatch.setattr("transformers.AutoTokenizer", Offline)
 
-    with pytest.raises(SystemExit, match="Could not load some/model"):
+    with pytest.raises(SystemExit, match="Could not load some/model.*connection"):
         load(where).load("some/model", PIN, "cpu")
 
 

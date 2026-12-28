@@ -19,6 +19,7 @@ The first run downloads both models (about 6.2 GB) into the Hugging Face cache.
 import argparse
 import json
 import re
+import sys
 import time
 
 import torch
@@ -134,7 +135,10 @@ def load(name, revision, device):
             use_kernels=False,  # never run compiled code downloaded from the Hub
         )
     except OSError as err:  # no network, the Hub is down, or the disk is full
-        raise SystemExit(f"Could not load {name}: {err}") from err
+        raise SystemExit(
+            f"Could not load {name}. Check your connection and free disk space, "
+            f"then run the demo again. ({err})"
+        ) from err
     return tok, model.to(device).eval()
 
 
@@ -157,7 +161,10 @@ def reply(tok, model, instruction, chat):
 
 def answers(name, revision, device, chat):
     tok, model = load(name, revision, device)
-    result = [reply(tok, model, instruction, chat) for instruction, _ in INSTRUCTIONS]
+    result, n = [], len(INSTRUCTIONS)
+    for i, (instruction, _) in enumerate(INSTRUCTIONS, 1):
+        print(f"  {name}  reply {i} of {n}...", file=sys.stderr, flush=True)
+        result.append(reply(tok, model, instruction, chat))
     del model
     if device != "cpu":  # give its memory back before the next model loads
         torch.accelerator.empty_cache()
