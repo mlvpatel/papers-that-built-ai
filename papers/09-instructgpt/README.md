@@ -33,11 +33,6 @@ Both models get the same ten instructions, 120 tokens and greedy decoding. The b
 Measured on an Apple M5 Pro (48 GB) GPU, 13 December 2026:
 
 ```text
-
-### Check your run
-
-Runs so far: 5 → 8 of 10 on the M5 Pro's GPU and on its CPU, where every check came out the same, and 4 → 8 on an NVIDIA T4, where the base model's poem ran to four lines. Some replies changed a few words from one machine to the next. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
-
 ### Reply with only the word yes.  (check: only_yes)
 --- Qwen/Qwen2.5-1.5B: pass ---
 Yes.
@@ -138,6 +133,10 @@ RESULT before=4 after=8 seconds=91 device=cuda checks=10
 Six replies changed some of their words against the Mac's GPU run, and one check changed with them: the base model's poem about debugging ran to four lines instead of three. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it, and the results round slightly differently from the Mac's. The 91 s include loading both models, which on a new Colab machine means downloading them.
 
 On 22 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0 and scored the same: 5 → 8 on the GPU (18 s) and on the CPU (45 s). The T4 run has not been repeated.
+
+### Check your run
+
+Runs so far: 5 → 8 of 10 on the M5 Pro's GPU and on its CPU, where every check came out the same, and 4 → 8 on an NVIDIA T4, where the base model's poem ran to four lines. Some replies changed a few words from one machine to the next. If yours lands far from these, [open an issue](https://github.com/mlvpatel/papers-that-built-ai/issues/new/choose) with your output.
 
 ### Changed on 13 December 2026
 

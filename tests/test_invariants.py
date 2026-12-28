@@ -83,7 +83,8 @@ def test_colab_notebook_runs_every_demo_without_outputs():
     "page", sorted(ROOT.glob("papers/*/README.md")), ids=lambda p: p.parent.name
 )
 def test_every_step_page_lets_readers_check_themselves(page):
-    text = page.read_text(encoding="utf-8")
+    # Drop the code blocks: a section pasted inside one shows as plain output.
+    text = "".join(page.read_text(encoding="utf-8").split("```")[::2])
     assert "\nBefore you run it, guess " in text
     assert "\n### Check your run\n" in text
     assert "\n## Questions\n" in text and "<summary>Answers</summary>" in text
