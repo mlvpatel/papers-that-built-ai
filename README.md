@@ -6,7 +6,7 @@ How today's AI was built, one research paper at a time.<br/>
 14 landmark papers from 1986 to 2025, in 12 steps that each have a short page and a demo you run on your own machine.
 
 [![CI](https://github.com/mlvpatel/papers-that-built-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/mlvpatel/papers-that-built-ai/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB)
+![Python 3.12 or 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)
 ![PyTorch 2.15](https://img.shields.io/badge/PyTorch-2.15-EE4C2C)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-2EA44F)](LICENSE)
 [![Pages: CC BY 4.0](https://img.shields.io/badge/pages-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT)
@@ -31,7 +31,7 @@ You may know eight of these papers by name: Word2Vec, the Transformer, GPT-1, BE
 ## Pick your path
 
 - If you're new to AI and don't write code, read [the story in 12 steps](#the-story-in-12-steps) below, then the first two sections of any step page, "What was broken" and "The idea". The [glossary](#glossary) explains the terms, and a web browser is all you need.
-- If you can run commands in a terminal, go to [Run it](#run-it): install once, run any step, and compare the before and after it prints with the [results](#results). You need Python 3.12 and a laptop, with 16 GB of memory for Act 2.
+- If you can run commands in a terminal, go to [Run it](#run-it): install once, run any step, and compare the before and after it prints with the [results](#results). You need Python 3.12 or 3.13 and a laptop, with 16 GB of memory for Act 2.
 - If you work in machine learning, start with [the math](#the-math-behind-each-step), [annotated_gpt.py](papers/annotated_gpt.py), and "The paper's numbers" on each page, where every number is cited by table, figure or page. The papers are linked in the [reading list](docs/reading-list.md).
 
 Every step page has the same five parts: what was broken, the idea, run it, the paper's numbers, and what broke next. Each one also asks you to guess before you run the demo, says where runs so far have landed, and ends with a few questions, answers folded away.
@@ -179,7 +179,7 @@ The notebook ran again in full on a T4 on 28 December 2026, with Transformers 5.
 
 ## Run it
 
-You need Python 3.12. Act 1 runs from the repo alone, apart from CIFAR-10 for step 00 (about 170 MB). Act 2 downloads 12.7 GB of models on first use. From a clone of this repo:
+You need Python 3.12 or 3.13; the commands below use 3.12. Act 1 runs from the repo alone, apart from CIFAR-10 for step 00 (about 170 MB). Act 2 downloads 12.7 GB of models on first use. From a clone of this repo:
 
 ```bash
 python3.12 -m venv .venv
@@ -203,7 +203,7 @@ Each demo picks a GPU when it finds one (Apple `mps` or NVIDIA `cuda`) and falls
 
 Act 2 uses Pythia-1.4B (2.9 GB, step 08), Qwen2.5-1.5B (3.1 GB, step 09), Qwen2.5-1.5B-Instruct (3.1 GB, steps 09 to 11) and DeepSeek-R1-Distill-Qwen-1.5B (3.6 GB, step 11). Its measured peak memory is 3.9 to 5.9 GB, so a laptop with 16 GB of RAM should run it.
 
-The results were measured on macOS, on an Apple M5 Pro, and once more on an NVIDIA T4 in Google Colab ([results](#on-an-nvidia-t4)). CI runs the tests on Linux, Windows and macOS. Nobody has run the full demos on Windows yet; if one fails there, please open an issue. Questions about a step go in [Discussions](https://github.com/mlvpatel/papers-that-built-ai/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
+The results were measured on macOS, on an Apple M5 Pro, and once more on an NVIDIA T4 in Google Colab ([results](#on-an-nvidia-t4)). CI runs the tests on Linux, Windows and macOS, with Python 3.12. On 29 December 2026, Python 3.13 gave the same results on the Mac: the tests passed, and every Act 1 demo with `--quick` on the CPU and steps 08 to 11 on the GPU (10 and 11 with `--quick`) printed the same numbers as with 3.12. Nobody has run the full demos on Windows yet; if one fails there, please open an issue. Questions about a step go in [Discussions](https://github.com/mlvpatel/papers-that-built-ai/discussions), and [CONTRIBUTING.md](CONTRIBUTING.md) says how to help.
 
 To run them on an NVIDIA GPU for free, open [colab.ipynb](colab.ipynb) in Colab: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mlvpatel/papers-that-built-ai/blob/main/colab.ipynb). It runs every demo at full length on a T4, with the same pinned versions, and downloads all the output as one zip file. On 15 December 2026 the demos took 2 h 19 min there, 1 h 42 min of it for step 11.
 
