@@ -139,7 +139,7 @@ RESULT before=4 after=15 seconds=6120 device=cuda instruct_tokens=21927 r1_token
 
 Qwen lost problems 6 and 18 and reached its 1,024-token limit 6 times; 16 of its 30 answers were the same as on the Mac's GPU. R1 reached 4,096 tokens on 17 problems, against 20 on the Mac's GPU. It solved problems 3, 9, 19, 21 and 23, which the Mac's GPU run had not, and missed 26 and 28, which it had. The T4 has no bfloat16 arithmetic in its hardware, so PyTorch emulates it; the rounding and R1's random numbers both differ from the Mac's. R1 came out ahead of Qwen again, by 11 problems. R1's part took 5,015 s, against 1,975 s on the Mac's GPU.
 
-On 24 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0. The full GPU run gave the same 60 answers and token counts (2,169 s), and `--quick` gave the same scores and token counts on the GPU (730 s) and on the CPU (2,490 s). On 28 December the T4 ran it again with 5.25.0 and gave the same 60 answers and token counts as on 15 December (6,180 s). The full CPU run has not been repeated.
+On 24 December 2026 the demo ran again on the Mac with `transformers` 5.25.0 instead of 5.23.0. The full GPU run gave the same 60 answers and token counts (2,169 s), and `--quick` gave the same scores and token counts on the GPU (730 s) and on the CPU (2,490 s). On 28 December the T4 ran it again with 5.25.0 and gave the same 60 answers and token counts as on 15 December (6,180 s). On 29 December the full CPU run gave the same scores and token counts as on 13 December, and differed from the GPU run on the same problems (8,851 s).
 
 ### Check your run
 
