@@ -6,8 +6,10 @@ loading are repeated in each. These tests catch a copy that drifts.
 
 import json
 import re
+import runpy
 
 import pytest
+import torch
 from demo_loader import GPUS, ROOT, load
 
 DEMOS = sorted(ROOT.glob("papers/*/demo.py")) + [ROOT / "papers" / "annotated_gpt.py"]
@@ -68,6 +70,39 @@ def test_act2_turns_a_failed_download_into_one_line(where, monkeypatch):
 
     with pytest.raises(SystemExit, match="Could not load some/model.*connection"):
         load(where).load("some/model", PIN, "cpu")
+
+
+def run_as_script(where, monkeypatch, error):
+    """Run an Act 2 demo as `python demo.py --device cpu`, failing at its first load."""
+
+    class Failing:
+        @staticmethod
+        def from_pretrained(*args, **kwargs):
+            raise error
+
+    monkeypatch.setattr("transformers.AutoTokenizer", Failing)
+    path = ROOT / "papers" / where / "demo.py"
+    monkeypatch.setattr("sys.argv", [str(path), "--device", "cpu"])
+    runpy.run_path(str(path), run_name="__main__")
+
+
+OUT_OF_MEMORY = {
+    "cuda": torch.OutOfMemoryError("CUDA out of memory. Tried to allocate 2.00 GiB"),
+    "mps": RuntimeError("MPS backend out of memory (MPS allocated: 9.05 GB)"),
+}
+
+
+@pytest.mark.parametrize("gpu", OUT_OF_MEMORY)
+@pytest.mark.parametrize("where", ACT2)
+def test_act2_turns_running_out_of_memory_into_one_line(where, gpu, monkeypatch):
+    with pytest.raises(SystemExit, match="Ran out of memory.*--device cpu"):
+        run_as_script(where, monkeypatch, OUT_OF_MEMORY[gpu])
+
+
+@pytest.mark.parametrize("where", ACT2)
+def test_act2_leaves_other_errors_as_they_are(where, monkeypatch):
+    with pytest.raises(RuntimeError, match="expected a tensor"):
+        run_as_script(where, monkeypatch, RuntimeError("expected a tensor"))
 
 
 def test_colab_notebook_runs_every_demo_without_outputs():

@@ -12,7 +12,8 @@ Keep every encoder state instead of only the last one. At each output step, the 
 
 ```python
 if self.attention:  # Bahdanau: score every input position, then mix them
-    scores = self.v(torch.tanh(keys + self.w_dec(h).unsqueeze(1))).squeeze(2)
+    query = self.w_dec(h).unsqueeze(1)
+    scores = self.v(torch.tanh(keys + query)).squeeze(2)
     context = (scores.softmax(1).unsqueeze(2) * enc).sum(1)
 else:  # the whole input squeezed into the encoder's last state
     context = enc[:, -1]
