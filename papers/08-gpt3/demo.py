@@ -147,4 +147,12 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except RuntimeError as err:  # torch.OutOfMemoryError is a RuntimeError too
+        if "out of memory" not in str(err):
+            raise
+        raise SystemExit(
+            "Ran out of memory: this demo needs up to 6 GB. Close other programs and "
+            "run it again, or add --device cpu if it ran on a GPU."
+        ) from err

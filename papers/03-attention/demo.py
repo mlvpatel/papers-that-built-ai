@@ -37,12 +37,11 @@ class Seq2Seq(nn.Module):
         self.attention = attention
         self.emb_in = nn.Embedding(SYMBOLS, EMB)
         self.encoder = nn.GRU(EMB, HIDDEN, batch_first=True)
-        self.emb_out = nn.Embedding(
-            SYMBOLS + 1, EMB
-        )  # the extra symbol starts decoding
+        # one more symbol than the input uses: it starts decoding
+        self.emb_out = nn.Embedding(SYMBOLS + 1, EMB)
         self.cell = nn.GRUCell(EMB + HIDDEN, HIDDEN)
-        # built in both models so they start from the same weights; unused without
-        # attention
+        # built in both models so they start from the same weights;
+        # unused without attention
         self.w_dec = nn.Linear(HIDDEN, HIDDEN, bias=False)
         self.w_enc = nn.Linear(HIDDEN, HIDDEN, bias=False)
         self.v = nn.Linear(HIDDEN, 1, bias=False)
@@ -55,9 +54,8 @@ class Seq2Seq(nn.Module):
         logits = []
         for t in range(src.size(1)):
             if self.attention:  # Bahdanau: score every input position, then mix them
-                scores = self.v(torch.tanh(keys + self.w_dec(h).unsqueeze(1))).squeeze(
-                    2
-                )
+                query = self.w_dec(h).unsqueeze(1)
+                scores = self.v(torch.tanh(keys + query)).squeeze(2)
                 context = (scores.softmax(1).unsqueeze(2) * enc).sum(1)
             else:  # the whole input squeezed into the encoder's last state
                 context = enc[:, -1]
